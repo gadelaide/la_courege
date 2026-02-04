@@ -146,11 +146,21 @@ export const downloadDocument = (req, res) => {
         const document = db.prepare('SELECT * FROM documents WHERE id = ?').get(id);
         if (!document) return res.status(404).json({ success: false, message: 'Document non trouvé.' });
 
-        if (!fs.existsSync(document.storage_path)) {
+        // --- CORRECTION DE ROBUSTESSE ---
+        // Au lieu d'utiliser document.storage_path directement qui peut être absolu et erroné :
+        // On reconstruit le chemin basé sur la config actuelle et le nom de fichier stocké.
+        const filePath = path.join(config.uploadsPath, document.storage_filename);
+
+        if (!fs.existsSync(filePath)) {
+            // Fallback : essayer le chemin stocké en base si la reconstruction échoue et si le fichier existe
+            if (document.storage_path && fs.existsSync(document.storage_path)) {
+                return res.download(document.storage_path, document.original_filename);
+            }
             return res.status(404).json({ success: false, message: 'Fichier physique non trouvé.' });
         }
 
-        res.download(document.storage_path, document.original_filename);
+        res.download(filePath, document.original_filename);
+        // --------------------------------
     } catch (error) {
         console.error('Erreur downloadDocument:', error);
         res.status(500).json({ success: false, message: 'Erreur serveur.' });

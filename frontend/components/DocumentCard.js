@@ -30,7 +30,7 @@ const getFileIcon = (extension) => {
     return 'file-o';
 };
 
-export default function DocumentCard({ document, onPress, onOpenMenu }) {
+export default function DocumentCard({ document, onPress }) {
     const { theme } = useTheme();
     const styles = useMemo(() => getDocumentCardStyles(theme), [theme]);
 
@@ -56,9 +56,6 @@ export default function DocumentCard({ document, onPress, onOpenMenu }) {
                     <FontAwesome name="calendar" size={12} /> {formatDate(document.uploaded_at)}
                 </Text>
             </View>
-            <TouchableOpacity onPress={onOpenMenu} style={styles.menuButton}>
-                <FontAwesome name="ellipsis-v" size={20} color={theme.text} />
-            </TouchableOpacity>
         </TouchableOpacity>
     );
 }

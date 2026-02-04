@@ -16,6 +16,7 @@ import { useFocusEffect } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 import { API_BASE_URL } from '../../config';
 import { useTheme } from '../../context/ThemeContext';
 import { TopSpacer } from '../../components/GenericComponents';
@@ -305,16 +306,45 @@ export default function DocumentsScreen() {
   // Download de document
   const handleDownloadDocument = async (document) => {
     try {
+      // 1. Construire l'URL et le chemin local
       const downloadUrl = `${API_BASE_URL}/documents/documents/download?id=${document.id}&user_id=${userId}`;
-      const fileUri = FileSystem.documentDirectory + document.original_filename;
 
+      // Nettoyer le nom de fichier pour éviter les erreurs de chemin (espaces, caractères spéciaux)
+      const cleanFileName = document.original_filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const fileUri = FileSystem.documentDirectory + cleanFileName;
+
+      // 2. Lancer le téléchargement
       const downloadResumable = FileSystem.createDownloadResumable(
         downloadUrl,
-        fileUri
+        fileUri,
+        {},
+        (downloadProgress) => {
+          // Optionnel : Vous pouvez gérer une barre de progression ici
+          // const progress = downloadProgress.totalBytesWritten / downloadProgress.totalBytesExpectedToWrite;
+        }
       );
 
-      const { uri } = await downloadResumable.downloadAsync();
-      Alert.alert('Succès', `Fichier téléchargé: ${document.original_filename}`);
+      const response = await downloadResumable.downloadAsync();
+
+      // 3. Vérifier le status HTTP (Important si le serveur renvoie une erreur 404/500)
+      if (response.status !== 200) {
+        Alert.alert('Erreur', 'Le téléchargement a échoué coté serveur.');
+        // Supprimer le fichier corrompu (qui contient probablement le message d'erreur JSON)
+        await FileSystem.deleteAsync(fileUri, { idempotent: true });
+        return;
+      }
+
+      // 4. Ouvrir le dialogue de partage / sauvegarde
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(response.uri, {
+          UTI: 'public.item', // Aide iOS à comprendre le type de fichier
+          mimeType: document.mime_type || 'application/octet-stream', // Aide Android
+          dialogTitle: `Sauvegarder ${document.original_filename}`
+        });
+      } else {
+        Alert.alert('Succès', `Fichier téléchargé dans : ${response.uri}`);
+      }
+
     } catch (e) {
       console.error('Erreur Download:', e);
       Alert.alert('Erreur', 'Impossible de télécharger le document.');
@@ -335,7 +365,7 @@ export default function DocumentsScreen() {
   const handleRenameDocument = () => {
     if (!selectedDocument) return;
     setNewDocumentName(selectedDocument.original_filename);
-    handleCloseDocumentMenu();
+    setDocumentMenuVisible(false); // Just close menu, keep selectedDocument
     setRenameModalVisible(true);
   };
 
@@ -372,7 +402,7 @@ export default function DocumentsScreen() {
   const handleMoveDocument = () => {
     if (!selectedDocument) return;
     setTargetCategory(selectedDocument.category_id);
-    handleCloseDocumentMenu();
+    setDocumentMenuVisible(false); // Just close menu, keep selectedDocument
     setMoveModalVisible(true);
   };
 
@@ -516,8 +546,7 @@ export default function DocumentsScreen() {
         renderItem={({ item }) => (
           <DocumentCard
             document={item}
-            onPress={() => handleDownloadDocument(item)}
-            onOpenMenu={() => handleOpenDocumentMenu(item)}
+            onPress={() => handleOpenDocumentMenu(item)}
           />
         )}
         refreshControl={
