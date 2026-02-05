@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
+import { AlertProvider } from '../context/AlertProvider';
 
 function RootLayoutNav() {
   const { theme } = useTheme();
@@ -71,7 +72,9 @@ function RootLayoutNav() {
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <RootLayoutNav />
+      <AlertProvider>
+        <RootLayoutNav />
+      </AlertProvider>
     </ThemeProvider>
   );
 }

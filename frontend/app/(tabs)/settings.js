@@ -14,6 +14,7 @@ import ColorPalettePicker from '../../components/ColorPalettePicker'; // Nouveau
 import BackToHomeButton from '../../components/BackToHomeButton';
 import { useTheme } from '../../context/ThemeContext';
 import PasswordInput from '../../components/PasswordInput';
+import { useAlert } from '../../context/AlertProvider';
 
 // Options statiques pour les préférences
 const THEMES = {
@@ -31,6 +32,7 @@ export default function SettingsScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const { showAlert } = useAlert();
 
   // Préférences
   const [userColor, setUserColor] = useState(hexToDecimal('#1e88e5')); // Stocké en décimal
@@ -196,7 +198,6 @@ export default function SettingsScreen() {
       const data = await response.json();
 
       if (data.success) {
-        Alert.alert('Succès', data.message);
         // Reset des champs
         setPseudo(newPseudo); // Mettre à jour le pseudo affiché
         setCurrentPassword('');
@@ -215,7 +216,11 @@ export default function SettingsScreen() {
 
   const handleSendFeedback = async () => {
     if (!feedback || !feedback.trim()) {
-      Alert.alert('Erreur', 'Merci de saisir un message avant d’envoyer.');
+      showAlert({
+        title: 'Erreur',
+        message: 'Merci de saisir un message avant d’envoyer.',
+        buttons: [{ text: 'OK', onPress: () => { } }],
+      });
       return;
     }
 

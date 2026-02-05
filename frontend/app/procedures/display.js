@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../../context/ThemeContext';
 import { TopSpacer } from '../../components/GenericComponents';
 import BackToHomeButton from '../../components/BackToHomeButton';
+import { useAlert } from '../../context/AlertProvider';
 
 export default function DisplayProcedureScreen() {
   const { id } = useLocalSearchParams();
@@ -18,6 +19,7 @@ export default function DisplayProcedureScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [userId, setUserId] = useState(null);
+  const { showAlert } = useAlert();
 
   const fetchProcedure = useCallback(async () => {
     setLoading(true);
@@ -66,14 +68,18 @@ export default function DisplayProcedureScreen() {
   const handleDelete = async () => {
     if (!procedure || !userId) return;
 
-    Alert.alert(
-      'Confirmer la suppression',
-      `Voulez-vous vraiment supprimer la procédure "${procedure.title}" ?`,
-      [
-        { text: 'Annuler', style: 'cancel' },
+    showAlert({
+      title: 'Confirmer la suppression',
+      message: `Voulez-vous vraiment supprimer la procédure "${procedure.title}" ?`,
+      buttons: [
+        {
+          text: 'Annuler',
+          onPress: () => { },
+          variant: 'cancel',
+        },
         {
           text: 'Supprimer',
-          style: 'destructive',
+          variant: 'destructive',
           onPress: async () => {
             try {
               const response = await fetch(`${API_BASE_URL}/procedures/delete`, {
@@ -81,23 +87,31 @@ export default function DisplayProcedureScreen() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: procedure.id, user_id: userId }),
               });
+
               const data = await response.json();
 
               if (data.success) {
-                Alert.alert('Succès', data.message || 'Procédure supprimée.');
+                // Procédure supprimée
                 router.back();
               } else {
-                Alert.alert('Erreur', data.message || 'Échec de la suppression.');
+                showAlert({
+                  title: 'Erreur',
+                  message: data.message || 'Échec de la suppression.',
+                  buttons: [{ text: 'OK', onPress: () => { } }],
+                });
               }
             } catch (e) {
               console.error('Erreur API Delete Procedure:', e);
-              Alert.alert('Erreur', 'Impossible de se connecter au serveur pour supprimer.');
+              showAlert({
+                title: 'Erreur',
+                message: 'Impossible de se connecter au serveur pour supprimer.',
+                buttons: [{ text: 'OK', onPress: () => { } }],
+              });
             }
           },
         },
       ],
-      { cancelable: true }
-    );
+    });
   };
 
   if (loading) {

@@ -13,6 +13,7 @@ import { FontAwesome } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { getCategoryModalStyles } from '../style/documents.style';
 import ColorPalettePicker from './ColorPalettePicker';
+import { useAlert } from '../context/AlertProvider';
 
 // Liste d'icônes disponibles pour les catégories
 const AVAILABLE_ICONS = [
@@ -29,6 +30,7 @@ export default function CategoryModal({
 }) {
     const { theme } = useTheme();
     const styles = useMemo(() => getCategoryModalStyles(theme), [theme]);
+    const { showAlert } = useAlert();
 
     const [name, setName] = useState('');
     const [color, setColor] = useState('#3498db');
@@ -50,7 +52,11 @@ export default function CategoryModal({
 
     const handleSave = () => {
         if (!name.trim()) {
-            Alert.alert('Erreur', 'Le nom de la catégorie est obligatoire');
+            showAlert({
+                title: 'Erreur',
+                message: 'Veuillez ajouter un nom à la catégorie',
+                buttons: [{ text: 'OK', onPress: () => { } }],
+            });
             return;
         }
 

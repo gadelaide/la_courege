@@ -24,11 +24,13 @@ import BackToHomeButton from '../../components/BackToHomeButton';
 import { useUserId } from '../../utils/hooks';
 import FAB from '../../components/FAB';
 import { getTasksStyles } from '../../style/tasks.style';
+import { useAlert } from '../../context/AlertProvider';
 
 export default function TasksScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => getTasksStyles(theme), [theme]);
   const userId = useUserId();
+  const { showAlert } = useAlert();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -195,14 +197,19 @@ export default function TasksScreen() {
   };
 
   const handleDeleteTask = async (task) => {
-    Alert.alert(
-      'Supprimer la tâche',
-      'Êtes-vous sûr ?',
-      [
-        { text: 'Annuler', style: 'cancel' },
+
+    showAlert({
+      title: 'Supprimer la tâche',
+      message: 'Êtes-vous sûr ?',
+      buttons: [
+        {
+          text: 'Annuler',
+          onPress: () => { },   // juste fermer
+          variant: 'cancel',   // optionnel, si tu veux custom style
+        },
         {
           text: 'Supprimer',
-          style: 'destructive',
+          variant: 'destructive',
           onPress: async () => {
             // Optimistic delete
             const previousTasks = [...tasks];
@@ -220,13 +227,20 @@ export default function TasksScreen() {
 
             } catch (e) {
               console.error('Erreur Delete:', e);
-              Alert.alert('Erreur', 'Impossible de supprimer.');
+
+              // Afficher un alert custom
+              showAlert({
+                title: 'Erreur',
+                message: 'Impossible de supprimer.',
+                buttons: [{ text: 'OK', onPress: () => { } }],
+              });
+
               setTasks(previousTasks); // Rollback
             }
-          }
-        }
-      ]
-    );
+          },
+        },
+      ],
+    });
   };
 
   const openMenu = (task) => {

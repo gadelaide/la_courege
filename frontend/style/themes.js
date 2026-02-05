@@ -123,7 +123,7 @@ export const themes = {
 
     // Button colors
     buttonAdd: '#1e88e5',
-    buttonDelete: '#f65b5bff',
+    buttonDelete: '#ab1111ff',
     buttonEdit: '#1e88e5',
     buttonSave: '#1e88e5',
     buttonCancel: '#e53935',

@@ -7,6 +7,7 @@ import { API_BASE_URL } from '../../config';
 import { useTheme } from '../../context/ThemeContext';
 
 import { getMyPresencesStyles } from '../../style/calendar.style';
+import { useAlert } from '../../context/AlertProvider';
 
 export default function MyPresencesList({ userId }) {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function MyPresencesList({ userId }) {
   const styles = useMemo(() => getMyPresencesStyles(theme), [theme]);
   const [presences, setPresences] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
+  const { showAlert } = useAlert();
 
   const fetchPresences = useCallback(async () => {
     if (!userId) return;
@@ -36,19 +38,39 @@ export default function MyPresencesList({ userId }) {
   );
 
   const handleDelete = (id) => {
-    Alert.alert('Confirmer', 'Supprimer cette présence ?', [
-      { text: 'Annuler' },
-      {
-        text: 'Supprimer', style: 'destructive', onPress: async () => {
-          await fetch(`${API_BASE_URL}/presences/delete`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: id, user_id: userId })
-          });
-          fetchPresences();
-        }
-      }
-    ]);
+
+    showAlert({
+      title: 'Confirmer',
+      message: 'Supprimer cette présence ?',
+      buttons: [
+        {
+          text: 'Annuler',
+          onPress: () => { },
+          variant: 'cancel',
+        },
+        {
+          text: 'Supprimer',
+          variant: 'destructive',
+          onPress: async () => {
+            try {
+              await fetch(`${API_BASE_URL}/presences/delete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: id, user_id: userId }),
+              });
+              fetchPresences();
+            } catch (e) {
+              console.error('Erreur Delete Presence:', e);
+              showAlert({
+                title: 'Erreur',
+                message: 'Impossible de supprimer la présence.',
+                buttons: [{ text: 'OK', onPress: () => { } }],
+              });
+            }
+          },
+        },
+      ],
+    });
   };
 
   const renderItem = ({ item }) => (

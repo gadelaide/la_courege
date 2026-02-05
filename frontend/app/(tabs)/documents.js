@@ -29,12 +29,14 @@ import BackToHomeButton from '../../components/BackToHomeButton';
 import { useUserId } from '../../utils/hooks';
 import FAB from '../../components/FAB';
 import { getDocumentsStyles, getStoragePopoverStyles } from '../../style/documents.style';
+import { useAlert } from '../../context/AlertProvider';
 
 export default function DocumentsScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => getDocumentsStyles(theme), [theme]);
   const popoverStyles = useMemo(() => getStoragePopoverStyles(theme), [theme]);
   const userId = useUserId();
+  const { showAlert } = useAlert();
   const [categories, setCategories] = useState([]);
   const [documents, setDocuments] = useState([]);
   const [filteredDocuments, setFilteredDocuments] = useState([]);
@@ -181,22 +183,27 @@ export default function DocumentsScreen() {
   const handleCategoryLongPress = (category) => {
     if (category.id === null) return; // Pas d'action sur "Toutes"
 
-    Alert.alert(
-      category.name,
-      'Que voulez-vous faire ?',
-      [
-        { text: 'Annuler', style: 'cancel' },
+    showAlert({
+      title: category.name,
+      message: 'Que voulez-vous faire ?',
+      buttons: [
+        {
+          text: 'Annuler',
+          onPress: () => { },      // juste fermer
+          variant: 'cancel',      // optionnel pour styling
+        },
         {
           text: 'Modifier',
           onPress: () => handleEditCategory(category),
         },
         {
           text: 'Supprimer',
-          style: 'destructive',
+          variant: 'destructive',
+          autoClose: false,
           onPress: () => handleDeleteCategory(category),
         },
-      ]
-    );
+      ],
+    });
   };
 
   const handleSaveCategory = async (categoryData) => {
@@ -221,7 +228,6 @@ export default function DocumentsScreen() {
 
       if (data.success) {
         fetchCategories();
-        Alert.alert('Succès', isEditing ? 'Catégorie modifiée' : 'Catégorie créée');
         setCategoryModalVisible(false); // Fermer le modal après succès
       } else {
         Alert.alert('Erreur', data.message);
@@ -235,21 +241,28 @@ export default function DocumentsScreen() {
   const handleDeleteCategory = async (category) => {
     if (!userId) return;
 
-    Alert.alert(
-      'Confirmer la suppression',
-      `Voulez-vous vraiment supprimer la catégorie "${category.name}" ?\n\nNote: Seules les catégories vides peuvent être supprimées.`,
-      [
-        { text: 'Annuler', style: 'cancel' },
+    showAlert({
+      title: 'Confirmer la suppression',
+      message: `Voulez-vous vraiment supprimer la catégorie "${category.name}" ?\n\nNote: Seules les catégories vides peuvent être supprimées.`,
+      buttons: [
+        {
+          text: 'Annuler',
+          onPress: () => { },
+          variant: 'cancel',
+        },
         {
           text: 'Supprimer',
-          style: 'destructive',
+          variant: 'destructive',
           onPress: async () => {
             try {
-              const response = await fetch(`${API_BASE_URL}/documents/categories/delete`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: category.id, user_id: userId }),
-              });
+              const response = await fetch(
+                `${API_BASE_URL}/documents/categories/delete`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ id: category.id, user_id: userId }),
+                }
+              );
 
               const data = await response.json();
 
@@ -258,18 +271,25 @@ export default function DocumentsScreen() {
                 if (selectedCategory === category.id) {
                   setSelectedCategory(null);
                 }
-                Alert.alert('Succès', 'Catégorie supprimée');
               } else {
-                Alert.alert('Erreur', data.message);
+                showAlert({
+                  title: 'Erreur',
+                  message: data.message,
+                  buttons: [{ text: 'OK', onPress: () => { } }],
+                });
               }
             } catch (e) {
               console.error('Erreur Delete Category:', e);
-              Alert.alert('Erreur', 'Impossible de supprimer la catégorie.');
+              showAlert({
+                title: 'Erreur',
+                message: 'Impossible de supprimer la catégorie.',
+                buttons: [{ text: 'OK', onPress: () => { } }],
+              });
             }
           },
         },
-      ]
-    );
+      ],
+    });
   };
 
   // Upload de document
@@ -285,7 +305,19 @@ export default function DocumentsScreen() {
     }
 
     if (storageInfo.max > 0 && storageInfo.used >= storageInfo.max) {
-      Alert.alert('Stockage plein', 'Espace de stockage insuffisant. Veuillez supprimer des fichiers avant d\'en ajouter de nouveaux.');
+
+      showAlert({
+        title: 'Stockage plein',
+        message: "Espace de stockage insuffisant. Veuillez supprimer des fichiers avant d'en ajouter de nouveaux.",
+        buttons: [
+          {
+            text: 'OK',
+            onPress: () => { },
+            variant: 'cancel', // optionnel, juste pour style
+          },
+        ],
+      });
+
       return;
     }
 
@@ -325,13 +357,43 @@ export default function DocumentsScreen() {
 
       if (data.success) {
         fetchDocuments();
-        Alert.alert('Succès', 'Document uploadé avec succès');
+        showAlert({
+          title: 'Succès',
+          message: 'Document uploadé avec succès',
+          buttons: [
+            {
+              text: 'OK',
+              onPress: () => { },
+              variant: 'cancel', // juste pour style
+            },
+          ],
+        });
       } else {
-        Alert.alert('Erreur', data.message);
+        showAlert({
+          title: 'Erreur',
+          message: data.message,
+          buttons: [
+            {
+              text: 'OK',
+              onPress: () => { },
+              variant: 'cancel',
+            },
+          ],
+        });
       }
     } catch (e) {
       console.error('Erreur Upload:', e);
-      Alert.alert('Erreur', 'Impossible d\'uploader le document.');
+      showAlert({
+        title: 'Erreur',
+        message: 'Impossible d\'uploader le document.',
+        buttons: [
+          {
+            text: 'OK',
+            onPress: () => { },
+            variant: 'cancel',
+          },
+        ],
+      });
     } finally {
       setUploading(false);
     }
@@ -421,7 +483,6 @@ export default function DocumentsScreen() {
 
       if (data.success) {
         fetchDocuments();
-        Alert.alert('Succès', 'Document renommé');
         setRenameModalVisible(false);
         setSelectedDocument(null);
       } else {
@@ -458,7 +519,6 @@ export default function DocumentsScreen() {
 
       if (data.success) {
         fetchDocuments();
-        Alert.alert('Succès', 'Document déplacé');
         setMoveModalVisible(false);
         setSelectedDocument(null);
       } else {
@@ -496,7 +556,6 @@ export default function DocumentsScreen() {
 
               if (data.success) {
                 fetchDocuments();
-                Alert.alert('Succès', 'Document supprimé');
               } else {
                 Alert.alert('Erreur', data.message);
               }

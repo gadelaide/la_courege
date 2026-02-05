@@ -19,6 +19,7 @@ import { fr } from 'date-fns/locale';
 import { API_BASE_URL } from '../../config';
 import { useTheme } from '../../context/ThemeContext';
 import { getFormStyles } from '../../style/forms.style';
+import { useAlert } from '../../context/AlertProvider';
 
 export default function AddEventScreen() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function AddEventScreen() {
   const styles = useMemo(() => getFormStyles(theme), [theme]);
   const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const { showAlert } = useAlert();
 
   // Champs du formulaire
   const [eventName, setEventName] = useState('');
@@ -64,7 +66,11 @@ export default function AddEventScreen() {
 
   const handleSubmit = async () => {
     if (!eventName.trim()) {
-      Alert.alert('Erreur', 'Le nom de l\'événement est obligatoire.');
+      showAlert({
+        title: 'Erreur',
+        message: 'Ajoutez un nom à l\'événement.',
+        buttons: [{ text: 'OK', onPress: () => { } }],
+      });
       return;
     }
 
@@ -90,7 +96,7 @@ export default function AddEventScreen() {
       const data = await response.json();
 
       if (data.success) {
-        Alert.alert('Succès', 'Événement ajouté !');
+        // événement ajouté
         router.back();
       } else {
         Alert.alert('Erreur', data.message || 'Impossible d\'ajouter l\'événement.');

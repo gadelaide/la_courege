@@ -13,6 +13,7 @@ import {
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTheme } from '../context/ThemeContext';
 import { getTaskModalStyles } from '../style/tasks.style';
+import { useAlert } from '../context/AlertProvider';
 
 export default function TaskModal({
     visible,
@@ -22,6 +23,7 @@ export default function TaskModal({
 }) {
     const { theme } = useTheme();
     const styles = useMemo(() => getTaskModalStyles(theme), [theme]);
+    const { showAlert } = useAlert();
 
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
@@ -43,7 +45,11 @@ export default function TaskModal({
 
     const handleSave = () => {
         if (!title.trim()) {
-            Alert.alert('Erreur', 'Le titre est obligatoire');
+            showAlert({
+                title: 'Erreur',
+                message: 'Veuillez ajouter un titre',
+                buttons: [{ text: 'OK', onPress: () => { } }],
+            });
             return;
         }
 

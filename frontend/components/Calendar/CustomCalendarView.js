@@ -11,6 +11,7 @@ import { API_BASE_URL } from '../../config';
 import { processCalendarData, getWeeksToRender } from '../../utils/calendarAlgo';
 import WeekRow from './WeekRow';
 import { useTheme } from '../../context/ThemeContext';
+import { useAlert } from '../../context/AlertProvider';
 
 import { getCustomCalendarStyles } from '../../style/calendar.style';
 
@@ -55,6 +56,7 @@ export default function CustomCalendarView({ userId }) {
   const [presencesData, setPresencesData] = useState([]);
   const [eventsData, setEventsData] = useState({});
   const [loading, setLoading] = useState(false);
+  const { showAlert } = useAlert();
 
   // Modale
   const [detailsVisible, setDetailsVisible] = useState(false);
@@ -135,27 +137,51 @@ export default function CustomCalendarView({ userId }) {
   };
 
   const handleDeleteEvent = async (eventId) => {
-    Alert.alert('Confirmer', 'Supprimer cet événement ?', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer', style: 'destructive', onPress: async () => {
-          try {
-            const response = await fetch(`${API_BASE_URL}/events/delete`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id: eventId, user_id: userId })
-            });
-            const data = await response.json();
-            if (data.success) {
-              setDetailsVisible(false);
-              fetchData(); // Rafraîchir immédiatement
-            } else {
-              Alert.alert('Erreur', data.message);
+
+    showAlert({
+      title: 'Confirmer',
+      message: 'Supprimer cet événement ?',
+      buttons: [
+        {
+          text: 'Annuler',
+          onPress: () => { },
+          variant: 'cancel',
+        },
+        {
+          text: 'Supprimer',
+          variant: 'destructive',
+          onPress: async () => {
+            try {
+              const response = await fetch(`${API_BASE_URL}/events/delete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: eventId, user_id: userId }),
+              });
+
+              const data = await response.json();
+
+              if (data.success) {
+                setDetailsVisible(false);
+                fetchData(); // Rafraîchir immédiatement
+              } else {
+                showAlert({
+                  title: 'Erreur',
+                  message: data.message,
+                  buttons: [{ text: 'OK', onPress: () => { } }],
+                });
+              }
+            } catch (e) {
+              console.error('Erreur Delete Event:', e);
+              showAlert({
+                title: 'Erreur',
+                message: 'Impossible de supprimer l’événement.',
+                buttons: [{ text: 'OK', onPress: () => { } }],
+              });
             }
-          } catch (e) { console.error(e); }
-        }
-      }
-    ]);
+          },
+        },
+      ],
+    });
   };
 
   // Header Fixe des jours
