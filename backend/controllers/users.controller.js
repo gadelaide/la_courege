@@ -46,12 +46,16 @@ export const updateSettings = (req, res) => {
 export const updateAccount = async (req, res) => {
     const { user_id, current_password, new_pseudo, new_password } = req.body;
 
-    if (!user_id || !current_password) {
+    if (!user_id || !current_password || !new_pseudo) {
         return res.status(400).json({ success: false, message: 'Données manquantes.' });
     }
 
+    // 🔹 Normalisation pseudo
+    const normalizedPseudo = new_pseudo.trim().toLowerCase();
+
     try {
-        const user = db.prepare('SELECT password FROM users WHERE id = ?').get(user_id);
+        const user = db.prepare('SELECT password, pseudo FROM users WHERE id = ?').get(user_id);
+
         if (!user) {
             return res.status(404).json({ success: false, message: 'Utilisateur non trouvé.' });
         }
@@ -61,8 +65,20 @@ export const updateAccount = async (req, res) => {
             return res.status(401).json({ success: false, message: 'Mot de passe actuel incorrect.' });
         }
 
+        // 🔍 Vérifier unicité du pseudo normalisé
+        const existingUser = db.prepare(
+            'SELECT id FROM users WHERE pseudo = ? AND id != ?'
+        ).get(normalizedPseudo, user_id);
+
+        if (existingUser) {
+            return res.status(409).json({
+                success: false,
+                message: 'Cet identifiant est déjà utilisé.',
+            });
+        }
+
         let updateQuery = 'UPDATE users SET pseudo = ?';
-        let params = [new_pseudo];
+        const params = [normalizedPseudo];
 
         if (new_password) {
             const salt = await bcrypt.genSalt(10);
@@ -76,8 +92,15 @@ export const updateAccount = async (req, res) => {
 
         db.prepare(updateQuery).run(...params);
 
-        res.json({ success: true, message: 'Compte mis à jour avec succès.' });
+        res.json({ success: true });
     } catch (error) {
+        if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+            return res.status(409).json({
+                success: false,
+                message: 'Cet identifiant est déjà utilisé.',
+            });
+        }
+
         console.error('Erreur updateAccount:', error);
         res.status(500).json({ success: false, message: 'Erreur serveur.' });
     }

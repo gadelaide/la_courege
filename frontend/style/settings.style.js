@@ -128,7 +128,7 @@ export const getSettingsStyles = (theme) => StyleSheet.create({
     },
     errorText: {
         color: theme.error,
-        fontSize: theme.typography.fontSize.sm,
+        fontSize: theme.typography.fontSize.base,
         textAlign: 'center',
         marginVertical: theme.spacing.sm,
     },

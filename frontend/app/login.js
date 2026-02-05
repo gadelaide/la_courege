@@ -77,7 +77,7 @@ export default function LoginScreen() {
           <Text style={styles.label}>Identifiant</Text>
           <TextInput
             style={styles.input}
-            placeholder="Votre pseudo"
+            placeholder="Identifiant"
             placeholderTextColor={theme.textTertiary}
             value={pseudo}
             onChangeText={setPseudo}
@@ -88,7 +88,7 @@ export default function LoginScreen() {
         <View style={styles.inputContainer}>
           <Text style={styles.label}>Mot de passe</Text>
           <PasswordInput
-            placeholder="••••••••"
+            placeholder="Mot de passe"
             placeholderTextColor={theme.textTertiary}
             value={password}
             onChangeText={setPassword}

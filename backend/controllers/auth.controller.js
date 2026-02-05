@@ -2,7 +2,7 @@ import db from '../db/db.js';
 import bcrypt from 'bcrypt';
 
 export const login = async (req, res) => {
-    const { pseudo, password } = req.body;
+    let { pseudo, password } = req.body;
 
     if (!pseudo || !password) {
         return res.status(400).json({
@@ -11,8 +11,15 @@ export const login = async (req, res) => {
         });
     }
 
+    // 🔹 Normalisation pseudo
+    pseudo = pseudo.trim().toLowerCase();
+
     try {
-        const user = db.prepare('SELECT id, first_name, last_name, pseudo, password, role, birth_date, is_birthday_public FROM users WHERE pseudo = ?').get(pseudo);
+        const user = db.prepare(`
+            SELECT id, first_name, last_name, pseudo, password, role, birth_date, is_birthday_public
+            FROM users
+            WHERE pseudo = ?
+        `).get(pseudo);
 
         if (!user) {
             return res.status(401).json({

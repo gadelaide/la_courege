@@ -198,6 +198,11 @@ export default function SettingsScreen() {
       const data = await response.json();
 
       if (data.success) {
+        showAlert({
+          title: 'Succès',
+          message: 'Les informations de connexion ont été mises à jour.',
+          buttons: [{ text: 'OK', onPress: () => { } }],
+        })
         // Reset des champs
         setPseudo(newPseudo); // Mettre à jour le pseudo affiché
         setCurrentPassword('');
