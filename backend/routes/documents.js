@@ -10,11 +10,8 @@ router.post('/categories/add', isAuthenticated, documentsController.createCatego
 router.post('/categories/update', isAuthenticated, documentsController.updateCategory);
 router.post('/categories/delete', isAuthenticated, documentsController.removeCategory);
 
-// Compatibilité temporaire pour .php
-router.get('/categories/get_all.php', documentsController.getAllCategories);
-router.post('/categories/add.php', isAuthenticated, documentsController.createCategory);
-router.post('/categories/update.php', isAuthenticated, documentsController.updateCategory);
-router.post('/categories/delete.php', isAuthenticated, documentsController.removeCategory);
+// --- STORAGE ---
+router.get('/storage', isAuthenticated, documentsController.getStorageInfo);
 
 // --- DOCUMENTS ---
 router.get('/documents', documentsController.getAllDocuments);
@@ -22,12 +19,5 @@ router.post('/documents/upload', isAuthenticated, documentsController.uploadMidd
 router.get('/documents/download', isAuthenticated, documentsController.downloadDocument);
 router.post('/documents/update', isAuthenticated, documentsController.updateDocument);
 router.post('/documents/delete', isAuthenticated, documentsController.removeDocument);
-
-// Compatibilité temporaire pour .php
-router.get('/documents/get_all.php', documentsController.getAllDocuments);
-router.post('/documents/upload.php', isAuthenticated, documentsController.uploadMiddleware.single('file'), documentsController.uploadDocument);
-router.get('/documents/download.php', isAuthenticated, documentsController.downloadDocument);
-router.post('/documents/update.php', isAuthenticated, documentsController.updateDocument);
-router.post('/documents/delete.php', isAuthenticated, documentsController.removeDocument);
 
 export default router;

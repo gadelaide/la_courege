@@ -27,6 +27,28 @@ const storage = multer.diskStorage({
 
 export const uploadMiddleware = multer({ storage: storage });
 
+
+
+// --- STORAGE ---
+
+export const getStorageInfo = (req, res) => {
+    try {
+        const result = db.prepare('SELECT SUM(file_size) as total_size FROM documents').get();
+        const totalUsed = result.total_size || 0;
+
+        res.json({
+            success: true,
+            data: {
+                used: totalUsed,
+                max: config.maxStorageBytes
+            }
+        });
+    } catch (error) {
+        console.error('Erreur getStorageInfo:', error);
+        res.status(500).json({ success: false, message: 'Erreur serveur.' });
+    }
+};
+
 // --- CATEGORIES ---
 
 export const getAllCategories = (req, res) => {
@@ -113,6 +135,18 @@ export const uploadDocument = (req, res) => {
     }
 
     try {
+        // Vérification de limite de stockage
+        const currentStorage = db.prepare('SELECT SUM(file_size) as total_size FROM documents').get();
+        const totalUsed = (currentStorage.total_size || 0);
+
+        if (totalUsed + req.file.size > config.maxStorageBytes) {
+            fs.unlinkSync(req.file.path);
+            return res.status(400).json({
+                success: false,
+                message: 'Espace de stockage insuffisant. Veuillez libérer de l\'espace.'
+            });
+        }
+
         const result = db.prepare(`
             INSERT INTO documents (
                 category_id, original_filename, storage_filename, 

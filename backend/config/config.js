@@ -10,6 +10,7 @@ export const config = {
     dbPath: path.resolve(__dirname, '../db/database.sqlite'),
     // Chemin vers le dossier d'uploads
     uploadsPath: path.resolve(__dirname, '../uploads'),
+    maxStorageBytes: 4 * 1024 * 1024, //10 * 1024 * 1024 * 1024, // 10 GB
     port: process.env.PORT || 3000
 };
 

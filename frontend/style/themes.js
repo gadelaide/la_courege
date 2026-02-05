@@ -138,6 +138,7 @@ export const themes = {
     disabled: '#cccccc',
     link: '#1e88e5',
     loading: '#fff',
+    progressBackground: '#e0e0e0',
 
   },
 
@@ -176,6 +177,7 @@ export const themes = {
     events: '#FF9800',
     presences: '#4CAF50',
     birthdays: '#ed4242',
+    feedbacks: '#FFA000',
 
     // Button colors
     buttonAdd: '#1e88e5',
@@ -194,6 +196,7 @@ export const themes = {
     disabled: '#555555',
     link: '#42a5f5',
     loading: '#000',
+    progressBackground: '#2a2a2a',
 
   },
 };

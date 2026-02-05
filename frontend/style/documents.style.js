@@ -16,6 +16,7 @@ export const getDocumentsStyles = (theme) => StyleSheet.create({
         justifyContent: 'space-between',
         paddingHorizontal: theme.spacing.lg,
         paddingVertical: theme.spacing.md,
+        zIndex: 10, // Ensure header is above overlay
     },
     headerLeft: {
         flexDirection: 'row',
@@ -244,6 +245,55 @@ export const getDocumentCardStyles = (theme) => StyleSheet.create({
     },
     menuButton: {
         padding: theme.spacing.sm,
+    },
+});
+
+export const getStoragePopoverStyles = (theme) => StyleSheet.create({
+    container: {
+        position: 'absolute',
+        top: 30,
+        right: 0,
+        backgroundColor: theme.background,
+        padding: 10,
+        borderRadius: theme.borderRadius.sm,
+        width: 200,
+        borderWidth: 1,
+        borderColor: theme.border,
+        ...theme.shadows.md,
+        zIndex: 1000,
+        elevation: 5,
+    },
+    arrow: {
+        position: 'absolute',
+        top: -10,
+        right: 6,
+        width: 0,
+        height: 0,
+        backgroundColor: 'transparent',
+        borderStyle: 'solid',
+        borderLeftWidth: 10,
+        borderRightWidth: 10,
+        borderBottomWidth: 10,
+        borderLeftColor: 'transparent',
+        borderRightColor: 'transparent',
+        borderBottomColor: theme.background,
+        zIndex: 1001,
+    },
+    title: {
+        color: theme.text,
+        fontSize: theme.typography.fontSize.sm,
+        marginBottom: 5,
+    },
+    progressBarContainer: {
+        height: theme.typography.fontSize.xs,
+        backgroundColor: theme.progressBackground,
+        borderRadius: theme.borderRadius.xs,
+        overflow: 'hidden',
+        marginBottom: 5,
+    },
+    stats: {
+        color: theme.text,
+        fontSize: theme.typography.fontSize.xs,
     },
 });
 

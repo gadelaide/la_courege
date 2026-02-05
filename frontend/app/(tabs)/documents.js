@@ -12,6 +12,7 @@ import {
   TextInput,
   StyleSheet,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
 import { FontAwesome } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
@@ -27,11 +28,12 @@ import SearchBar from '../../components/SearchBar';
 import BackToHomeButton from '../../components/BackToHomeButton';
 import { useUserId } from '../../utils/hooks';
 import FAB from '../../components/FAB';
-import { getDocumentsStyles } from '../../style/documents.style';
+import { getDocumentsStyles, getStoragePopoverStyles } from '../../style/documents.style';
 
 export default function DocumentsScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => getDocumentsStyles(theme), [theme]);
+  const popoverStyles = useMemo(() => getStoragePopoverStyles(theme), [theme]);
   const userId = useUserId();
   const [categories, setCategories] = useState([]);
   const [documents, setDocuments] = useState([]);
@@ -53,6 +55,10 @@ export default function DocumentsScreen() {
   const [moveModalVisible, setMoveModalVisible] = useState(false);
   const [targetCategory, setTargetCategory] = useState(null);
 
+  // Storage
+  const [storageInfo, setStorageInfo] = useState({ used: 0, max: 0 });
+  const [storagePopoverVisible, setStoragePopoverVisible] = useState(false);
+
   // Charger les catégories
   const fetchCategories = useCallback(async () => {
     try {
@@ -70,10 +76,32 @@ export default function DocumentsScreen() {
     }
   }, []);
 
+
+
+  // Charger les infos de stockage
+  const fetchStorageInfo = useCallback(async () => {
+    if (!userId) return;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/documents/storage?user_id=${userId}`);
+
+      const data = await response.json();
+
+      if (data.success) {
+        setStorageInfo(data.data);
+      } else {
+        console.log("Erreur Storage:", data.message);
+      }
+    } catch (e) {
+      console.error('Erreur API Storage:', e);
+    }
+  }, [userId]);
+
   // Charger les documents
   const fetchDocuments = useCallback(async () => {
     setLoading(true);
     setError('');
+    fetchStorageInfo(); // Update storage when fetching documents
     try {
       const response = await fetch(`${API_BASE_URL}/documents/documents`);
       const data = await response.json();
@@ -90,11 +118,12 @@ export default function DocumentsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [fetchStorageInfo]);
 
   // Charger les données au focus
   useFocusEffect(
     useCallback(() => {
+      setStoragePopoverVisible(false);
       fetchCategories();
       fetchDocuments();
       return () => { };
@@ -252,6 +281,11 @@ export default function DocumentsScreen() {
 
     if (!selectedCategory) {
       Alert.alert('Information', 'Veuillez d\'abord sélectionner une catégorie');
+      return;
+    }
+
+    if (storageInfo.max > 0 && storageInfo.used >= storageInfo.max) {
+      Alert.alert('Stockage plein', 'Espace de stockage insuffisant. Veuillez supprimer des fichiers avant d\'en ajouter de nouveaux.');
       return;
     }
 
@@ -507,9 +541,32 @@ export default function DocumentsScreen() {
           <BackToHomeButton />
           <Text style={styles.title}>Documents</Text>
         </View>
-        <TouchableOpacity onPress={handleCreateCategory}>
-          <FontAwesome name="plus-circle" size={24} color={theme.primary} />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
+          <View>
+            <TouchableOpacity onPress={() => setStoragePopoverVisible(!storagePopoverVisible)}>
+              <FontAwesome name="info-circle" size={24} color={theme.info || '#3498db'} />
+            </TouchableOpacity>
+            {storagePopoverVisible && (
+              <View style={popoverStyles.container}>
+                <View style={popoverStyles.arrow} />
+                <Text style={popoverStyles.title}>Stockage utilisé</Text>
+                <View style={popoverStyles.progressBarContainer}>
+                  <View style={{
+                    height: '100%',
+                    width: `${Math.min((storageInfo.used / storageInfo.max) * 100, 100)}%`,
+                    backgroundColor: (storageInfo.used / storageInfo.max) > 0.9 ? theme.error : theme.primary
+                  }} />
+                </View>
+                <Text style={popoverStyles.stats}>
+                  {formatFileSize(storageInfo.used)} / {formatFileSize(storageInfo.max)}
+                </Text>
+              </View>
+            )}
+          </View>
+          <TouchableOpacity onPress={handleCreateCategory}>
+            <FontAwesome name="plus-circle" size={24} color={theme.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Catégories horizontales */}
@@ -560,6 +617,23 @@ export default function DocumentsScreen() {
         }
         contentContainerStyle={styles.listContentContainer}
       />
+
+      {/* Overlay to close popover when clicking outside */}
+      {storagePopoverVisible && (
+        <TouchableOpacity
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0,
+            zIndex: 5, // Higher than List (0) but lower than Header (10)
+            backgroundColor: 'transparent'
+          }}
+          onPress={() => setStoragePopoverVisible(false)}
+          activeOpacity={1}
+        />
+      )}
 
       {/* FAB Upload */}
       {
@@ -720,4 +794,12 @@ export default function DocumentsScreen() {
     </View >
 
   );
+}
+
+function formatFileSize(bytes) {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
