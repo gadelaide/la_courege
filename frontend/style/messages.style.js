@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 export const getMessagesStyles = (theme) => StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.background,
+        backgroundColor: theme.messageBackground,
     },
     header: {
         flexDirection: 'row',
@@ -44,21 +44,21 @@ export const getMessagesStyles = (theme) => StyleSheet.create({
         shadowRadius: 1,
     },
     myMessageBubble: {
-        backgroundColor: theme.primary,
+        backgroundColor: theme.messageMine.background,
         borderBottomRightRadius: 2,
     },
     otherMessageBubble: {
-        backgroundColor: theme.surface,
+        backgroundColor: theme.messageOther.background,
         borderBottomLeftRadius: 2,
     },
     messageText: {
         fontSize: theme.typography.fontSize.base,
     },
     myMessageText: {
-        color: '#fff',
+        color: theme.messageMine.text,
     },
     otherMessageText: {
-        color: theme.text,
+        color: theme.messageOther.text,
     },
     authorName: {
         fontSize: theme.typography.fontSize.xs,
@@ -72,24 +72,28 @@ export const getMessagesStyles = (theme) => StyleSheet.create({
         alignSelf: 'flex-end',
     },
     myTimestamp: {
-        color: 'rgba(255, 255, 255, 0.7)',
+        color: theme.messageMine.timestamp,
     },
     otherTimestamp: {
-        color: theme.textSecondary,
+        color: theme.messageOther.timestamp,
     },
     inputArea: {
-        flexDirection: 'row',
-        alignItems: 'center',
+        flexDirection: 'column',
         padding: theme.spacing.sm,
         backgroundColor: theme.surface,
         borderTopWidth: 1,
         borderTopColor: theme.border,
     },
+    inputRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        width: '100%',
+    },
     input: {
         flex: 1,
         backgroundColor: theme.inputBackground,
         color: theme.text,
-        borderRadius: theme.borderRadius.full,
+        borderRadius: theme.borderRadius.xl,
         paddingHorizontal: theme.spacing.base,
         paddingVertical: 8,
         marginRight: theme.spacing.sm,
@@ -126,5 +130,37 @@ export const getMessagesStyles = (theme) => StyleSheet.create({
     retryButtonText: {
         color: '#fff',
         fontWeight: 'bold',
+    },
+    replyContainer: {
+        backgroundColor: theme.messageReply.background,
+        padding: 5,
+        borderRadius: 4,
+        marginBottom: 5,
+        borderLeftWidth: 3,
+        borderLeftColor: theme.messageReply.borderLeftColor,
+    },
+    replyAuthor: {
+        fontSize: 11,
+        color: theme.messageReply.author,
+        fontWeight: 'bold',
+    },
+    replyText: {
+        fontSize: 12,
+        color: theme.messageReply.text,
+    },
+    myReplyText: {
+        color: theme.messageMine.text,
+    },
+    replyInputContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        backgroundColor: theme.inputBackground,
+        padding: 8,
+        marginHorizontal: 10,
+        marginTop: 10,
+        borderRadius: 8,
+        borderLeftWidth: 4,
+        borderLeftColor: theme.messageReply.borderLeftColor,
     },
 });

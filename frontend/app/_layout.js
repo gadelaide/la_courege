@@ -9,6 +9,7 @@ function RootLayoutNav() {
     <Stack
       screenOptions={{
         // Style global du header pour l'application
+        headerShown: false,
         headerStyle: { backgroundColor: theme.headerBackground },
         headerTintColor: theme.headerText,
         headerTitleStyle: { fontWeight: 'bold' },
@@ -23,47 +24,47 @@ function RootLayoutNav() {
       {/* --- SECTION PROCÉDURES --- */}
       <Stack.Screen
         name="procedures/display"
-        options={{ title: 'Procédure détaillée' }}
+        options={{ title: 'Procédure détaillée', headerShown: true }}
       />
       <Stack.Screen
         name="procedures/edit"
-        options={{ title: 'Modifier la procédure', presentation: 'modal' }}
+        options={{ title: 'Modifier la procédure', presentation: 'modal', headerShown: true }}
       />
       <Stack.Screen
         name="procedures/add"
-        options={{ title: 'Ajouter une procédure', presentation: 'modal' }}
+        options={{ title: 'Ajouter une procédure', presentation: 'modal', headerShown: true }}
       />
 
       {/* --- SECTION ANNONCES --- */}
       <Stack.Screen
         name="announcements/display"
-        options={{ title: 'Annonce' }}
+        options={{ title: 'Annonce', headerShown: true }}
       />
       <Stack.Screen
         name="announcements/edit"
-        options={{ title: 'Modifier l\'annonce', presentation: 'modal' }}
+        options={{ title: 'Modifier l\'annonce', presentation: 'modal', headerShown: true }}
       />
       <Stack.Screen
         name="announcements/add"
-        options={{ title: 'Ajouter une annonce', presentation: 'modal' }}
+        options={{ title: 'Ajouter une annonce', presentation: 'modal', headerShown: true }}
       />
 
       {/* --- SECTION CALENDRIER --- */}
       <Stack.Screen
         name="calendar/add_presence"
-        options={{ title: 'Nouvelle présence', presentation: 'modal' }}
+        options={{ title: 'Nouvelle présence', presentation: 'modal', headerShown: true }}
       />
       <Stack.Screen
         name="calendar/edit_presence"
-        options={{ title: 'Modifier la présence', presentation: 'modal' }}
+        options={{ title: 'Modifier la présence', presentation: 'modal', headerShown: true }}
       />
       <Stack.Screen
         name="calendar/add_event"
-        options={{ title: 'Nouvel événement', presentation: 'modal' }}
+        options={{ title: 'Nouvel événement', presentation: 'modal', headerShown: true }}
       />
       <Stack.Screen
         name="calendar/edit_event"
-        options={{ title: 'Modifier l\'événement', presentation: 'modal' }}
+        options={{ title: 'Modifier l\'événement', presentation: 'modal', headerShown: true }}
       />
     </Stack>
   );

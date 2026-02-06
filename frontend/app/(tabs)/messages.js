@@ -21,6 +21,10 @@ import { TopSpacer } from '../../components/GenericComponents';
 import BackToHomeButton from '../../components/BackToHomeButton';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import * as Clipboard from 'expo-clipboard';
+import MessageActionModal from '../../components/MessageActionModal';
+import { useAlert } from '../../context/AlertProvider';
+import { Ionicons } from '@expo/vector-icons';
 
 const MESSAGES_PER_PAGE = 30;
 
@@ -28,12 +32,18 @@ export default function MessagesScreen() {
   const { theme } = useTheme();
   const styles = useMemo(() => getMessagesStyles(theme), [theme]);
   const userId = useUserId();
+  const { showAlert } = useAlert();
+
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState('');
+  const [selectedMessage, setSelectedMessage] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [replyTo, setReplyTo] = useState(null);
+
   const socketRef = useRef(null);
   const flatListRef = useRef(null);
 
@@ -79,7 +89,8 @@ export default function MessagesScreen() {
     });
 
     socketRef.current.on('error_message', (data) => {
-      alert(data.message);
+      // erreur vers la console
+      console.error(data.message);
     });
 
     return () => {
@@ -95,10 +106,52 @@ export default function MessagesScreen() {
     const messageData = {
       author_id: parseInt(userId),
       content: inputText.trim(),
+      reply_to_id: replyTo?.id || null,
     };
 
     socketRef.current.emit('send_message', messageData);
     setInputText('');
+    setReplyTo(null);
+  };
+
+  const handleLongPress = (message) => {
+    setSelectedMessage(message);
+    setModalVisible(true);
+  };
+
+  const handleReply = () => {
+    if (!selectedMessage) return;
+    setReplyTo(selectedMessage);
+    setModalVisible(false);
+  };
+
+  const handleCopy = async () => {
+    if (!selectedMessage) return;
+    await Clipboard.setStringAsync(selectedMessage.content);
+    setModalVisible(false);
+  };
+
+  const handleDelete = () => {
+    if (!selectedMessage) return;
+    setModalVisible(false);
+
+    if (showAlert) {
+      showAlert({
+        title: 'Supprimer le message',
+        message: 'Voulez-vous vraiment supprimer ce message ?',
+        buttons: [
+          { text: 'Annuler', onPress: () => { }, variant: 'cancel' },
+          {
+            text: 'Supprimer',
+            variant: 'destructive',
+            onPress: () => {
+              // TODO: Implement delete via socket or API
+              console.log('Delete message requested', selectedMessage.id);
+            }
+          }
+        ]
+      });
+    }
   };
 
   const renderMessage = ({ item }) => {
@@ -107,10 +160,14 @@ export default function MessagesScreen() {
     const formattedTime = format(date, 'HH:mm', { locale: fr });
 
     return (
-      <View style={[
-        styles.messageWrapper,
-        isMine ? styles.myMessageWrapper : styles.otherMessageWrapper
-      ]}>
+      <TouchableOpacity
+        style={[
+          styles.messageWrapper,
+          isMine ? styles.myMessageWrapper : styles.otherMessageWrapper
+        ]}
+        onLongPress={() => handleLongPress(item)}
+        activeOpacity={0.8}
+      >
         {!isMine && (
           <Text style={[styles.authorName, { color: item.user_color || theme.primary }]}>
             {`${item.first_name} ${item.last_name}`}
@@ -120,6 +177,16 @@ export default function MessagesScreen() {
           styles.messageBubble,
           isMine ? styles.myMessageBubble : styles.otherMessageBubble
         ]}>
+          {item.reply_to && (
+            <View style={styles.replyContainer}>
+              <Text style={styles.replyAuthor}>
+                {item.reply_to.first_name} {item.reply_to.last_name}
+              </Text>
+              <Text numberOfLines={1} style={[styles.replyText, isMine && styles.myReplyText]}>
+                {item.reply_to.content}
+              </Text>
+            </View>
+          )}
           <Text style={[
             styles.messageText,
             isMine ? styles.myMessageText : styles.otherMessageText
@@ -133,7 +200,7 @@ export default function MessagesScreen() {
             {formattedTime}
           </Text>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -166,8 +233,8 @@ export default function MessagesScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0}
       >
         <FlatList
           ref={flatListRef}
@@ -181,24 +248,53 @@ export default function MessagesScreen() {
           ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color={theme.primary} style={{ margin: 10 }} /> : null}
         />
 
+
         <View style={styles.inputArea}>
-          <TextInput
-            style={styles.input}
-            placeholder="Écrire un message..."
-            placeholderTextColor={theme.textTertiary}
-            value={inputText}
-            onChangeText={setInputText}
-            multiline
-          />
-          <TouchableOpacity
-            style={[styles.sendButton, !inputText.trim() && styles.sendButtonDisabled]}
-            onPress={handleSendMessage}
-            disabled={!inputText.trim()}
-          >
-            <FontAwesome name="send" size={18} color="#fff" />
-          </TouchableOpacity>
+          {replyTo && (
+            <View style={styles.replyInputContainer}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.replyAuthor}>
+                  Réponse à {replyTo.first_name}
+                </Text>
+                <Text numberOfLines={1} style={styles.replyText}>
+                  {replyTo.content}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => setReplyTo(null)} style={{ padding: 5 }}>
+                <FontAwesome name="times" size={16} color={theme.textSecondary} />
+              </TouchableOpacity>
+            </View>
+          )}
+          <View style={styles.inputRow}>
+            <TextInput
+              style={styles.input}
+              placeholder="Écrire un message..."
+              placeholderTextColor={theme.textTertiary}
+              value={inputText}
+              onChangeText={setInputText}
+              multiline
+            />
+            <TouchableOpacity
+              style={[styles.sendButton, !inputText.trim() && styles.sendButtonDisabled]}
+              onPress={handleSendMessage}
+              disabled={!inputText.trim()}
+            >
+              <Ionicons name="send" size={18} color="#fff" />
+            </TouchableOpacity>
+          </View>
         </View>
       </KeyboardAvoidingView>
-    </View>
+
+
+      <MessageActionModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        message={selectedMessage}
+        onReply={handleReply}
+        onCopy={handleCopy}
+        onDelete={handleDelete}
+        isMine={selectedMessage?.author_id === parseInt(userId)}
+      />
+    </View >
   );
 }

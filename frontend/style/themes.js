@@ -129,6 +129,31 @@ export const themes = {
     buttonCancel: '#e53935',
     buttonClose: '#a9a9a9ff',
 
+    // messages
+    messageBackground: '#F8F9FA',
+
+    messageMine: {
+      background: '#1e88e5',
+      text: '#ffffff',
+      timestamp: 'rgba(255,255,255,0.7)',
+    },
+
+    messageOther: {
+      background: '#ffffff',
+      text: '#121212',
+      timestamp: '#666666',
+    },
+
+    messageAuthor: '#1e88e5',
+
+    messageReply: {
+      author: '#1e88e5',
+      background: 'rgba(0,0,0,0.05)',
+      text: '#121212',
+      timestamp: '#666666',
+      borderLeftColor: '#1e88e5',
+    },
+
     // Overlay colors
     overlay: 'rgba(0, 0, 0, 0.7)',    // Modal overlays
     overlayLight: 'rgba(0, 0, 0, 0.5)',
@@ -186,6 +211,31 @@ export const themes = {
     buttonSave: '#1e88e5',
     buttonCancel: '#e53935',
     buttonClose: '#a9a9a9ff',
+
+    // messages
+    messageBackground: '#121212',
+
+    messageMine: {
+      background: '#1e88e5',
+      text: '#ffffff',
+      timestamp: 'rgba(255,255,255,0.7)',
+    },
+
+    messageOther: {
+      background: '#1e1e1e',
+      text: '#ffffff',
+      timestamp: '#aaaaaa',
+    },
+
+    messageAuthor: '#42a5f5',
+
+    messageReply: {
+      author: '#42a5f5',
+      background: 'rgba(255,255,255,0.08)',
+      text: '#ffffff',
+      timestamp: '#aaaaaa',
+      borderLeftColor: '#42a5f5',
+    },
 
     // Overlay colors
     overlay: 'rgba(0, 0, 0, 0.7)',    // Modal overlays

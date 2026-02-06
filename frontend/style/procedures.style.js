@@ -9,6 +9,7 @@ export const getProceduresStyles = (theme) => StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
+        backgroundColor: theme.background,
     },
     header: {
         flexDirection: 'row',
@@ -175,5 +176,11 @@ export const getDisplayProcedureStyles = (theme) => StyleSheet.create({
         color: '#FFFFFF',
         fontWeight: theme.typography.fontWeight.bold,
         marginLeft: theme.spacing.sm,
+    },
+    centered: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: theme.background, // Fixed white flash
     },
 });
