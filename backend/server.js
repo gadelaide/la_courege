@@ -2,7 +2,7 @@ import 'dotenv/config';
 import http from 'http';
 import { Server } from 'socket.io';
 import app from './app.js';
-import { createMessage } from './controllers/messages.controller.js';
+import { createMessage, deleteMessage } from './controllers/messages.controller.js';
 import config from './config/config.js';
 
 const PORT = config.port;
@@ -27,6 +27,20 @@ io.on('connection', (socket) => {
         } catch (error) {
             console.error('Erreur lors de l\'envoi du message:', error);
             socket.emit('error_message', { message: 'Erreur lors de l\'envoi du message.' });
+        }
+    });
+
+    socket.on('delete_message', ({ messageId, userId }) => {
+        try {
+            const result = deleteMessage(messageId, userId);
+            if (result.success) {
+                io.emit('message_deleted', messageId);
+            } else {
+                socket.emit('error_message', { message: result.message });
+            }
+        } catch (error) {
+            console.error('Erreur lors de la suppression du message:', error);
+            socket.emit('error_message', { message: 'Erreur lors de la suppression du message.' });
         }
     });
 

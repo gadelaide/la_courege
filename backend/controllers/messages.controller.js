@@ -78,3 +78,23 @@ export const createMessage = (messageData) => {
         throw error;
     }
 };
+
+export const deleteMessage = (messageId, userId) => {
+    try {
+        const message = db.prepare('SELECT author_id FROM messages WHERE id = ?').get(messageId);
+
+        if (!message) {
+            return { success: false, message: 'Message non trouvé.' };
+        }
+
+        if (message.author_id !== userId) {
+            return { success: false, message: 'Vous ne pouvez supprimer que vos propres messages.' };
+        }
+
+        db.prepare('DELETE FROM messages WHERE id = ?').run(messageId);
+        return { success: true };
+    } catch (error) {
+        console.error('Error deleting message:', error);
+        throw error;
+    }
+};

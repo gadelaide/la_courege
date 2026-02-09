@@ -163,4 +163,24 @@ export const getMessagesStyles = (theme) => StyleSheet.create({
         borderLeftWidth: 4,
         borderLeftColor: theme.messageReply.borderLeftColor,
     },
+    scrollToBottomButton: {
+        position: 'absolute',
+        bottom: 80, // Above input area
+        right: 20,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        zIndex: 10,
+        shadowColor: "#000",
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+        elevation: 5,
+    },
 });

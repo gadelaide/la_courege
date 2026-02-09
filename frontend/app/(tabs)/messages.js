@@ -43,6 +43,7 @@ export default function MessagesScreen() {
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
 
   const socketRef = useRef(null);
   const flatListRef = useRef(null);
@@ -93,6 +94,10 @@ export default function MessagesScreen() {
       console.error(data.message);
     });
 
+    socketRef.current.on('message_deleted', (deletedMessageId) => {
+      setMessages(prev => prev.filter(msg => msg.id !== deletedMessageId));
+    });
+
     return () => {
       if (socketRef.current) {
         socketRef.current.disconnect();
@@ -112,6 +117,7 @@ export default function MessagesScreen() {
     socketRef.current.emit('send_message', messageData);
     setInputText('');
     setReplyTo(null);
+    scrollToBottom();
   };
 
   const handleLongPress = (message) => {
@@ -145,13 +151,32 @@ export default function MessagesScreen() {
             text: 'Supprimer',
             variant: 'destructive',
             onPress: () => {
-              // TODO: Implement delete via socket or API
-              console.log('Delete message requested', selectedMessage.id);
+              if (socketRef.current) {
+                socketRef.current.emit('delete_message', {
+                  messageId: selectedMessage.id,
+                  userId: parseInt(userId)
+                });
+              }
             }
           }
         ]
       });
     }
+  };
+
+  const handleScroll = (event) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+    // Show button if scrolled up more than 200px
+    if (offsetY > 200) {
+      setShowScrollBottom(true);
+    } else {
+      setShowScrollBottom(false);
+    }
+  };
+
+  const scrollToBottom = () => {
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+    setShowScrollBottom(false);
   };
 
   const renderMessage = ({ item }) => {
@@ -228,7 +253,7 @@ export default function MessagesScreen() {
       <TopSpacer />
       <View style={styles.header}>
         <BackToHomeButton />
-        <Text style={styles.title}>Conversation de groupe</Text>
+        <Text style={styles.title}>Conversation</Text>
       </View>
 
       <KeyboardAvoidingView
@@ -245,9 +270,20 @@ export default function MessagesScreen() {
           contentContainerStyle={styles.listContentContainer}
           onEndReached={() => fetchMessages(false)}
           onEndReachedThreshold={0.5}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
           ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color={theme.primary} style={{ margin: 10 }} /> : null}
         />
 
+        {showScrollBottom && (
+          <TouchableOpacity
+            style={styles.scrollToBottomButton}
+            onPress={scrollToBottom}
+            activeOpacity={0.8}
+          >
+            <FontAwesome name="angle-down" size={24} color="#fff" />
+          </TouchableOpacity>
+        )}
 
         <View style={styles.inputArea}>
           {replyTo && (
@@ -298,3 +334,6 @@ export default function MessagesScreen() {
     </View >
   );
 }
+
+
+
