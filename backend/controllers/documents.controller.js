@@ -161,7 +161,9 @@ export const uploadDocument = (req, res) => {
             req.file.size,
             req.file.mimetype,
             user_id,
-            req.file.path
+            // Stocker le chemin relatif par rapport à la racine du projet ou dossier uploads
+            // Ici on stocke 'uploads/filename' pour être clair
+            path.join('uploads', req.file.filename)
         );
 
         res.json({ success: true, message: 'Document uploadé.', id: result.lastInsertRowid });
@@ -180,17 +182,35 @@ export const downloadDocument = (req, res) => {
         const document = db.prepare('SELECT * FROM documents WHERE id = ?').get(id);
         if (!document) return res.status(404).json({ success: false, message: 'Document non trouvé.' });
 
-        // --- CORRECTION DE ROBUSTESSE ---
-        // Au lieu d'utiliser document.storage_path directement qui peut être absolu et erroné :
-        // On reconstruit le chemin basé sur la config actuelle et le nom de fichier stocké.
-        const filePath = path.join(config.uploadsPath, document.storage_filename);
+        // --- CORRECTION DE ROBUSTESSE ET CHEMINS RELATIFS ---
+        let filePath;
+
+        // Si le chemin stocké est absolu (vieux format), on essaie de l'utiliser si le fichier existe
+        if (path.isAbsolute(document.storage_path) && fs.existsSync(document.storage_path)) {
+            filePath = document.storage_path;
+        } else {
+            // Sinon, on considère que c'est un chemin relatif (nouveau format)
+            // On le concatène avec la racine du backend définie dans la config
+            filePath = path.resolve(config.root, document.storage_path);
+        }
 
         if (!fs.existsSync(filePath)) {
-            // Fallback : essayer le chemin stocké en base si la reconstruction échoue et si le fichier existe
-            if (document.storage_path && fs.existsSync(document.storage_path)) {
-                return res.download(document.storage_path, document.original_filename);
+            // Tentative de fallback sur uploadsPath + filename si le chemin stocké ne marche pas
+            const listPaths = [
+                path.join(config.uploadsPath, document.storage_filename),
+                path.join(config.root, 'uploads', document.storage_filename)
+            ];
+
+            for (const p of listPaths) {
+                if (fs.existsSync(p)) {
+                    filePath = p;
+                    break;
+                }
             }
-            return res.status(404).json({ success: false, message: 'Fichier physique non trouvé.' });
+
+            if (!fs.existsSync(filePath)) {
+                return res.status(404).json({ success: false, message: 'Fichier physique non trouvé.' });
+            }
         }
 
         res.download(filePath, document.original_filename);
@@ -242,8 +262,13 @@ export const removeDocument = (req, res) => {
         const document = db.prepare('SELECT storage_path FROM documents WHERE id = ?').get(id);
         if (!document) return res.status(404).json({ success: false, message: 'Document non trouvé.' });
 
-        if (fs.existsSync(document.storage_path)) {
-            fs.unlinkSync(document.storage_path);
+        let filePath = document.storage_path;
+        if (!path.isAbsolute(filePath)) {
+            filePath = path.resolve(config.root, filePath);
+        }
+
+        if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
         }
 
         db.prepare('DELETE FROM documents WHERE id = ?').run(id);
