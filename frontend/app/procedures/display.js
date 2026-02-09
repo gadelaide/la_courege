@@ -19,6 +19,7 @@ export default function DisplayProcedureScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [userId, setUserId] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { showAlert } = useAlert();
 
   const fetchProcedure = useCallback(async () => {
@@ -48,11 +49,13 @@ export default function DisplayProcedureScreen() {
   }, [id]);
 
   useEffect(() => {
-    const loadUserId = async () => {
+    const loadUserData = async () => {
       const storedUserId = await AsyncStorage.getItem('userId');
+      const storedRole = await AsyncStorage.getItem('userRole');
       setUserId(storedUserId);
+      setIsAdmin(storedRole === 'admin');
     };
-    loadUserId();
+    loadUserData();
   }, []);
 
   // Recharge la procédure à chaque fois que l'écran est mis au point
@@ -134,6 +137,7 @@ export default function DisplayProcedureScreen() {
   }
 
   const isAuthor = userId == procedure.created_by;
+  const canEdit = isAuthor || isAdmin;
 
   return (
     <View style={styles.container}>
@@ -151,7 +155,7 @@ export default function DisplayProcedureScreen() {
           <Text style={styles.content}>{procedure.description}</Text>
         </View>
 
-        {isAuthor && (
+        {(canEdit) && (
           <View style={styles.actionsContainer}>
             <TouchableOpacity
               style={[styles.button, styles.editButton]}

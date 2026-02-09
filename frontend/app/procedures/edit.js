@@ -29,12 +29,16 @@ export default function EditProcedureScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [userId, setUserId] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [originalAuthorId, setOriginalAuthorId] = useState(null);
 
   useEffect(() => {
     const loadProcedureAndUser = async () => {
       const storedUserId = await AsyncStorage.getItem('userId');
+      const storedRole = await AsyncStorage.getItem('userRole');
+      const currentIsAdmin = storedRole === 'admin';
       setUserId(storedUserId);
+      setIsAdmin(currentIsAdmin);
 
       if (!storedUserId) {
         Alert.alert('Erreur', 'Vous devez être connecté pour modifier une procédure.');
@@ -57,7 +61,7 @@ export default function EditProcedureScreen() {
           setDescription(data.data.description);
           setOriginalAuthorId(data.data.created_by.toString());
           // Vérifier l'autorisation
-          if (storedUserId !== data.data.created_by.toString()) {
+          if (storedUserId !== data.data.created_by.toString() && !currentIsAdmin) {
             Alert.alert('Accès refusé', 'Vous n\'êtes pas l\'auteur de cette procédure et ne pouvez pas la modifier.');
             router.back();
           }
@@ -82,7 +86,7 @@ export default function EditProcedureScreen() {
       setError('Veuillez remplir le titre et la description.');
       return;
     }
-    if (!userId || userId !== originalAuthorId) {
+    if (!userId || (userId !== originalAuthorId && !isAdmin)) {
       setError('Accès non autorisé.');
       return;
     }

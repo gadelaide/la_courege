@@ -77,8 +77,11 @@ export const update = (req, res) => {
         const procedure = db.prepare('SELECT created_by FROM procedures WHERE id = ?').get(id);
         if (!procedure) return res.status(404).json({ success: false, message: 'Procédure non trouvée.' });
 
-        // Seul l'auteur ou un admin (à implémenter) peut modifier
-        if (procedure.created_by != user_id) {
+        const user = db.prepare('SELECT role FROM users WHERE id = ?').get(user_id);
+        const isAdmin = user && user.role === 'admin';
+
+        // Seul l'auteur ou un admin peut modifier
+        if (procedure.created_by != user_id && !isAdmin) {
             return res.status(403).json({ success: false, message: 'Non autorisé.' });
         }
 
@@ -107,7 +110,10 @@ export const remove = (req, res) => {
         const procedure = db.prepare('SELECT created_by FROM procedures WHERE id = ?').get(id);
         if (!procedure) return res.status(404).json({ success: false, message: 'Procédure non trouvée.' });
 
-        if (procedure.created_by != user_id) {
+        const user = db.prepare('SELECT role FROM users WHERE id = ?').get(user_id);
+        const isAdmin = user && user.role === 'admin';
+
+        if (procedure.created_by != user_id && !isAdmin) {
             return res.status(403).json({ success: false, message: 'Non autorisé.' });
         }
 
