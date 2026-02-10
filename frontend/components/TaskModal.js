@@ -46,7 +46,7 @@ export default function TaskModal({
     const handleSave = () => {
         if (!title.trim()) {
             showAlert({
-                title: 'Erreur',
+                title: 'Titre manquant',
                 message: 'Veuillez ajouter un titre',
                 buttons: [{ text: 'OK', onPress: () => { } }],
             });

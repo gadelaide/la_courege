@@ -25,6 +25,7 @@ import * as Clipboard from 'expo-clipboard';
 import MessageActionModal from '../../components/MessageActionModal';
 import { useAlert } from '../../context/AlertProvider';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MESSAGES_PER_PAGE = 30;
 
@@ -44,9 +45,26 @@ export default function MessagesScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [replyTo, setReplyTo] = useState(null);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const insets = useSafeAreaInsets();
 
   const socketRef = useRef(null);
   const flatListRef = useRef(null);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', e => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Initial fetch
   const fetchMessages = useCallback(async (isInitial = true) => {
@@ -256,71 +274,64 @@ export default function MessagesScreen() {
         <Text style={styles.title}>Conversation</Text>
       </View>
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={0}
-      >
-        <FlatList
-          ref={flatListRef}
-          data={messages}
-          renderItem={renderMessage}
-          keyExtractor={(item) => item.id.toString()}
-          inverted // Le plus récent en bas
-          contentContainerStyle={styles.listContentContainer}
-          onEndReached={() => fetchMessages(false)}
-          onEndReachedThreshold={0.5}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
-          ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color={theme.primary} style={{ margin: 10 }} /> : null}
-        />
+      <FlatList
+        ref={flatListRef}
+        data={messages}
+        renderItem={renderMessage}
+        keyExtractor={(item) => item.id.toString()}
+        inverted // Le plus récent en bas
+        contentContainerStyle={styles.listContentContainer}
+        onEndReached={() => fetchMessages(false)}
+        onEndReachedThreshold={0.5}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color={theme.primary} style={{ margin: 10 }} /> : null}
+      />
 
-        {showScrollBottom && (
-          <TouchableOpacity
-            style={styles.scrollToBottomButton}
-            onPress={scrollToBottom}
-            activeOpacity={0.8}
-          >
-            <FontAwesome name="angle-down" size={24} color="#fff" />
-          </TouchableOpacity>
-        )}
+      {showScrollBottom && (
+        <TouchableOpacity
+          style={styles.scrollToBottomButton}
+          onPress={scrollToBottom}
+          activeOpacity={0.8}
+        >
+          <FontAwesome name="angle-down" size={24} color="#fff" />
+        </TouchableOpacity>
+      )}
 
-        <View style={styles.inputArea}>
-          {replyTo && (
-            <View style={styles.replyInputContainer}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.replyAuthor}>
-                  Réponse à {replyTo.first_name}
-                </Text>
-                <Text numberOfLines={1} style={styles.replyText}>
-                  {replyTo.content}
-                </Text>
-              </View>
-              <TouchableOpacity onPress={() => setReplyTo(null)} style={{ padding: 5 }}>
-                <FontAwesome name="times" size={16} color={theme.textSecondary} />
-              </TouchableOpacity>
+      <View style={[styles.inputArea, { paddingBottom: keyboardHeight + insets.bottom }]}>
+        {replyTo && (
+          <View style={styles.replyInputContainer}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.replyAuthor}>
+                Réponse à {replyTo.first_name}
+              </Text>
+              <Text numberOfLines={1} style={styles.replyText}>
+                {replyTo.content}
+              </Text>
             </View>
-          )}
-          <View style={styles.inputRow}>
-            <TextInput
-              style={styles.input}
-              placeholder="Écrire un message..."
-              placeholderTextColor={theme.textTertiary}
-              value={inputText}
-              onChangeText={setInputText}
-              multiline
-            />
-            <TouchableOpacity
-              style={[styles.sendButton, !inputText.trim() && styles.sendButtonDisabled]}
-              onPress={handleSendMessage}
-              disabled={!inputText.trim()}
-            >
-              <Ionicons name="send" size={18} color="#fff" />
+            <TouchableOpacity onPress={() => setReplyTo(null)} style={{ padding: 5 }}>
+              <FontAwesome name="times" size={16} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
+        )}
+        <View style={styles.inputRow}>
+          <TextInput
+            style={styles.input}
+            placeholder="Écrire un message..."
+            placeholderTextColor={theme.textTertiary}
+            value={inputText}
+            onChangeText={setInputText}
+            multiline
+          />
+          <TouchableOpacity
+            style={[styles.sendButton, !inputText.trim() && styles.sendButtonDisabled]}
+            onPress={handleSendMessage}
+            disabled={!inputText.trim()}
+          >
+            <Ionicons name="send" size={18} color="#fff" />
+          </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
-
+      </View>
 
       <MessageActionModal
         visible={modalVisible}

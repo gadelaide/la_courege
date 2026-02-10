@@ -222,7 +222,7 @@ export default function SettingsScreen() {
   const handleSendFeedback = async () => {
     if (!feedback || !feedback.trim()) {
       showAlert({
-        title: 'Erreur',
+        title: 'Message vide',
         message: 'Merci de saisir un message avant d’envoyer.',
         buttons: [{ text: 'OK', onPress: () => { } }],
       });

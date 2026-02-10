@@ -31,7 +31,7 @@ export default function FAB({ icon = 'plus', onPress, disabled = false, loading 
     fab: {
         position: 'absolute',
         right: theme.spacing.xl,
-        bottom: theme.spacing.xl,
+        bottom: theme.spacing.xl2,
         width: 64,
         height: 64,
         borderRadius: theme.borderRadius.full,

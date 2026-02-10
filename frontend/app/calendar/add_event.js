@@ -67,7 +67,7 @@ export default function AddEventScreen() {
   const handleSubmit = async () => {
     if (!eventName.trim()) {
       showAlert({
-        title: 'Erreur',
+        title: 'Nom manquant',
         message: 'Ajoutez un nom à l\'événement.',
         buttons: [{ text: 'OK', onPress: () => { } }],
       });

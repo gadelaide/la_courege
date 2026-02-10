@@ -19,8 +19,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: '#1e88e5',
         tabBarInactiveTintColor: 'gray',
         tabBarStyle: {
-          backgroundColor: '#121212',
-          borderTopColor: '#333',
+          //backgroundColor: '#121212',
+          //borderTopColor: '#333',
+          display: 'none',
         },
       }}
     >

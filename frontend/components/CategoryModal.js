@@ -53,8 +53,8 @@ export default function CategoryModal({
     const handleSave = () => {
         if (!name.trim()) {
             showAlert({
-                title: 'Erreur',
-                message: 'Veuillez ajouter un nom à la catégorie',
+                title: 'Nom manquant',
+                message: 'Ajoutez un nom à la catégorie.',
                 buttons: [{ text: 'OK', onPress: () => { } }],
             });
             return;
