@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: ./backend
+    container_name: lacourege-backend
+    ports:
+      - "3000:3000"
+    volumes:
+      # PERSISTENCE : On lie les dossiers du Pi aux dossiers du container
+      - ./backend/db:/usr/src/app/db
+      - ./backend/uploads:/usr/src/app/uploads
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # Ajoute ici tes autres variables d'env (JWT_SECRET, etc.)
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: lacourege-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: always
