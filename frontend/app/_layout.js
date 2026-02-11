@@ -1,9 +1,39 @@
 import { Stack } from 'expo-router';
-import { ThemeProvider, useTheme } from '../context/ThemeContext';
+import { ThemeProvider as CustomThemeProvider, useTheme } from '../context/ThemeContext';
 import { AlertProvider } from '../context/AlertProvider';
+import { useEffect } from 'react';
+import { usePushNotifications } from '../utils/usePushNotifications';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_BASE_URL } from '../config';
 
 function RootLayoutNav() {
   const { theme } = useTheme();
+  const { expoPushToken, notification } = usePushNotifications();
+
+  useEffect(() => {
+    const syncPushToken = async () => {
+      if (expoPushToken) {
+        const userId = await AsyncStorage.getItem('userId');
+        if (userId) {
+          try {
+            await fetch(`${API_BASE_URL}/users/settings/update`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                user_id: userId,
+                push_token: expoPushToken
+              }),
+            });
+            console.log("Push Token synced with backend");
+          } catch (error) {
+            console.error("Error syncing push token:", error);
+          }
+        }
+      }
+    };
+
+    syncPushToken();
+  }, [expoPushToken]);
 
   return (
     <Stack
@@ -72,10 +102,10 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
+    <CustomThemeProvider>
       <AlertProvider>
         <RootLayoutNav />
       </AlertProvider>
-    </ThemeProvider>
+    </CustomThemeProvider>
   );
 }

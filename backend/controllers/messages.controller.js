@@ -1,4 +1,5 @@
 import db from '../db/db.js';
+import { sendPushNotifications } from '../services/notification.service.js';
 
 export const getMessages = (req, res) => {
     const limit = parseInt(req.query.limit) || 20;
@@ -39,7 +40,7 @@ export const getMessages = (req, res) => {
     }
 };
 
-export const createMessage = (messageData) => {
+export const createMessage = async (messageData) => {
     const { author_id, content, reply_to_id } = messageData;
     try {
         const info = db.prepare('INSERT INTO messages (author_id, content, responded_to, created_at) VALUES (?, ?, ?, ?)')
@@ -71,6 +72,43 @@ export const createMessage = (messageData) => {
                 last_name: rawMessage.reply_author_last_name
             } : null
         };
+
+        // --- NOTIFICATIONS PUSH ---
+        try {
+            const authorName = `${newMessage.first_name} ${newMessage.last_name}`;
+
+            if (reply_to_id) {
+                // Notifier l'auteur du message parent s'il a activé les notifs messages
+                const parentAuthor = db.prepare('SELECT push_token FROM users WHERE id = ? AND notify_messages = 1').get(newMessage.reply_to.author_id);
+                if (parentAuthor && parentAuthor.push_token && newMessage.reply_to.author_id !== author_id) {
+                    sendPushNotifications(
+                        [parentAuthor.push_token],
+                        `Réponse de ${authorName}`,
+                        content.length > 50 ? content.substring(0, 50) + '...' : content,
+                        { type: 'message', id: newMessage.id }
+                    );
+                }
+            } else {
+                // Notifier tout le monde sauf l'auteur (selon préférences)
+                const recipients = db.prepare('SELECT push_token FROM users WHERE id != ? AND notify_messages = 1 AND push_token IS NOT NULL').all(author_id);
+
+                // Pour éviter le spam, on peut limiter les notifs globales ou ne rien faire ici
+                // Décision prise: Notifier pour les nouveaux messages globaux si activé
+                if (recipients.length > 0) {
+                    const tokens = recipients.map(r => r.push_token);
+                    sendPushNotifications(
+                        tokens,
+                        `Nouveau message de ${authorName}`,
+                        content.length > 50 ? content.substring(0, 50) + '...' : content,
+                        { type: 'message', id: newMessage.id }
+                    );
+                }
+            }
+        } catch (notifError) {
+            console.error('Error sending push notification:', notifError);
+            // Non-blocking: we continue even if notification fails
+        }
+        // -------------------------
 
         return newMessage;
     } catch (error) {

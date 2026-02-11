@@ -56,6 +56,12 @@ export default function SettingsScreen() {
   const [feedback, setFeedback] = useState('');
 
 
+  // Preferences Notifications
+  const [notifyMessages, setNotifyMessages] = useState(true);
+  const [notifyAnnouncements, setNotifyAnnouncements] = useState(true);
+  const [notifyTasks, setNotifyTasks] = useState(true);
+  const [notifyEvents, setNotifyEvents] = useState(true);
+
   // --- LOGIQUE DE CHARGEMENT ---
   const fetchSettings = useCallback(async (id) => {
     if (!id) return;
@@ -73,12 +79,19 @@ export default function SettingsScreen() {
         }
         setUserColor(data.data.user_color);
         setPseudo(data.data.pseudo);
-        setNewPseudo(data.data.pseudo); // Initialiser le champ de modification
+        setNewPseudo(data.data.pseudo);
 
         if (data.data.birth_date) {
           setBirthDate(new Date(data.data.birth_date));
         }
         setIsBirthdayPublic(!!data.data.is_birthday_public);
+
+        // Notifications
+        setNotifyMessages(data.data.notify_messages !== 0);
+        setNotifyAnnouncements(data.data.notify_announcements !== 0);
+        setNotifyTasks(data.data.notify_tasks !== 0);
+        setNotifyEvents(data.data.notify_events !== 0);
+
         // Mettre à jour les infos utilisateur localement
         await AsyncStorage.setItem('userColor', data.data.user_color.toString());
       } else {
@@ -122,7 +135,7 @@ export default function SettingsScreen() {
       }
       handleUpdateSettings();
     }
-  }, [themePreference, userColor, birthDate, isBirthdayPublic, dataLoaded]);
+  }, [themePreference, userColor, birthDate, isBirthdayPublic, notifyMessages, notifyAnnouncements, notifyTasks, notifyEvents, dataLoaded]);
 
   const handleUpdateSettings = async () => {
     setSaving(true);
@@ -136,7 +149,11 @@ export default function SettingsScreen() {
           theme_preference: themePreference,
           user_color: userColor,
           birth_date: format(birthDate, 'yyyy-MM-dd'),
-          is_birthday_public: isBirthdayPublic ? 1 : 0
+          is_birthday_public: isBirthdayPublic ? 1 : 0,
+          notify_messages: notifyMessages ? 1 : 0,
+          notify_announcements: notifyAnnouncements ? 1 : 0,
+          notify_tasks: notifyTasks ? 1 : 0,
+          notify_events: notifyEvents ? 1 : 0
         }),
       });
 
@@ -285,6 +302,47 @@ export default function SettingsScreen() {
         <View style={styles.header}>
           <BackToHomeButton />
           <Text style={styles.title}>Paramètres</Text>
+        </View>
+
+        {/* --- Section Notifications --- */}
+        <Text style={styles.sectionTitle}>Notifications</Text>
+        <View style={styles.card}>
+          <View style={[styles.settingRow, styles.rowBetween]}>
+            <Text style={styles.label}>Messages (Discussion)</Text>
+            <Switch
+              value={notifyMessages}
+              onValueChange={setNotifyMessages}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+          <View style={[styles.settingRow, styles.rowBetween]}>
+            <Text style={styles.label}>Annonces</Text>
+            <Switch
+              value={notifyAnnouncements}
+              onValueChange={setNotifyAnnouncements}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+          <View style={[styles.settingRow, styles.rowBetween]}>
+            <Text style={styles.label}>Rappels de Tâches</Text>
+            <Switch
+              value={notifyTasks}
+              onValueChange={setNotifyTasks}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+          <View style={[styles.settingRow, styles.rowBetween, { marginBottom: 0 }]}>
+            <Text style={styles.label}>Rappels d'Événements</Text>
+            <Switch
+              value={notifyEvents}
+              onValueChange={setNotifyEvents}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
         </View>
 
         {/* --- Section Affichage --- */}

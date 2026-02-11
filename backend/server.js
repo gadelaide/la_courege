@@ -4,9 +4,14 @@ import { Server } from 'socket.io';
 import app from './app.js';
 import { createMessage, deleteMessage } from './controllers/messages.controller.js';
 import config from './config/config.js';
+import { startDailyReminders } from './cron/dailyReminders.js';
 
 const PORT = config.port;
 const server = http.createServer(app);
+
+// Start Cron Jobs
+startDailyReminders();
+
 const io = new Server(server, {
     cors: {
         origin: "*",

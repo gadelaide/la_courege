@@ -1,45 +1,93 @@
 import db from '../db/db.js';
 import bcrypt from 'bcrypt';
 
+
 export const getSettings = (req, res) => {
-    const userId = req.query.user_id;
-
-    if (!userId) {
-        return res.status(400).json({ success: false, message: 'ID utilisateur manquant.' });
-    }
-
-    try {
-        const user = db.prepare('SELECT theme_preference, user_color, pseudo, birth_date, is_birthday_public FROM users WHERE id = ?').get(userId);
-
-        if (!user) {
-            return res.status(404).json({ success: false, message: 'Utilisateur non trouvé.' });
-        }
-
-        res.json({
-            success: true,
-            data: user
-        });
-    } catch (error) {
-        console.error('Erreur getSettings:', error);
-        res.status(500).json({ success: false, message: 'Erreur serveur.' });
-    }
-};
-
-export const updateSettings = (req, res) => {
-    const { user_id, theme_preference, user_color, birth_date, is_birthday_public } = req.body;
+    const { user_id } = req.query;
 
     if (!user_id) {
         return res.status(400).json({ success: false, message: 'ID utilisateur manquant.' });
     }
 
     try {
-        db.prepare('UPDATE users SET theme_preference = ?, user_color = ?, birth_date = ?, is_birthday_public = ? WHERE id = ?')
-            .run(theme_preference, user_color, birth_date, is_birthday_public, user_id);
+        const user = db.prepare(`
+            SELECT 
+                p.*, 
+                u.theme_preference, u.user_color, u.first_name, u.last_name, u.pseudo, u.birth_date, u.is_birthday_public, 
+                u.notify_messages, u.notify_announcements, u.notify_tasks, u.notify_events 
+            FROM users u 
+            LEFT JOIN presence p ON u.id = p.user_id 
+            WHERE u.id = ?
+        `).get(user_id);
 
-        res.json({ success: true, message: 'Paramètres mis à jour.' });
+        if (user) {
+            res.json({
+                success: true,
+                data: user
+            });
+        } else {
+            res.status(404).json({ success: false, message: 'Utilisateur non trouvé.' });
+        }
     } catch (error) {
-        console.error('Erreur updateSettings:', error);
-        res.status(500).json({ success: false, message: 'Erreur serveur.' });
+        console.error('Error fetching settings:', error);
+        res.status(500).json({ success: false, message: 'Erreur lors de la récupération des paramètres.' });
+    }
+};
+
+export const updateProfile = (req, res) => {
+    const { user_id, theme_preference, user_color, birth_date, is_birthday_public, push_token, notify_messages, notify_announcements, notify_tasks, notify_events } = req.body;
+
+    try {
+        const updates = [];
+        const params = [];
+
+        if (theme_preference !== undefined) {
+            updates.push("theme_preference = ?");
+            params.push(theme_preference);
+        }
+        if (user_color !== undefined) {
+            updates.push("user_color = ?");
+            params.push(user_color);
+        }
+        if (birth_date !== undefined) {
+            updates.push("birth_date = ?");
+            params.push(birth_date);
+        }
+        if (is_birthday_public !== undefined) {
+            updates.push("is_birthday_public = ?");
+            params.push(is_birthday_public);
+        }
+        // New fields
+        if (push_token !== undefined) {
+            updates.push("push_token = ?");
+            params.push(push_token);
+        }
+        if (notify_messages !== undefined) {
+            updates.push("notify_messages = ?");
+            params.push(notify_messages);
+        }
+        if (notify_announcements !== undefined) {
+            updates.push("notify_announcements = ?");
+            params.push(notify_announcements);
+        }
+        if (notify_tasks !== undefined) {
+            updates.push("notify_tasks = ?");
+            params.push(notify_tasks);
+        }
+        if (notify_events !== undefined) {
+            updates.push("notify_events = ?");
+            params.push(notify_events);
+        }
+
+        if (updates.length > 0) {
+            params.push(user_id);
+            db.prepare(`UPDATE users SET ${updates.join(", ")} WHERE id = ?`).run(...params);
+        }
+
+        res.json({ success: true, message: 'Settings updated successfully' });
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        res.status(500).json({ success: false, message: 'Erreur lors de la mise à jour des préférences.' });
     }
 };
 
