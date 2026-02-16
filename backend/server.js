@@ -5,8 +5,10 @@ import app from './app.js';
 import { createMessage, deleteMessage } from './controllers/messages.controller.js';
 import config from './config/config.js';
 import { startDailyReminders } from './cron/dailyReminders.js';
+import cors from 'cors';
 
 const PORT = config.port;
+app.use(cors());
 const server = http.createServer(app);
 
 // Start Cron Jobs
@@ -54,6 +56,6 @@ io.on('connection', (socket) => {
     });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
     console.log(`Serveur démarré sur le port ${PORT}`);
 });
