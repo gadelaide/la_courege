@@ -337,20 +337,21 @@ export default function DocumentsScreen() {
 
       // Créer FormData pour l'upload
       const formData = new FormData();
-      formData.append('file', {
-        uri: file.uri,
-        name: file.name,
-        type: file.mimeType || 'application/octet-stream',
-      });
+      if (Platform.OS === 'web' && file.file) {
+        formData.append('file', file.file);
+      } else {
+        formData.append('file', {
+          uri: file.uri,
+          name: file.name,
+          type: file.mimeType || 'application/octet-stream',
+        });
+      }
       formData.append('category_id', selectedCategory);
       formData.append('user_id', userId);
 
       const response = await fetch(`${API_BASE_URL}/documents/documents/upload?user_id=${userId}`, {
         method: 'POST',
         body: formData,
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
       });
 
       const data = await response.json();
@@ -400,42 +401,50 @@ export default function DocumentsScreen() {
   };
 
   // Download de document
-  const handleDownloadDocument = async (document) => {
+  const handleDownloadDocument = async (doc) => {
     try {
-      // 1. Construire l'URL et le chemin local
-      const downloadUrl = `${API_BASE_URL}/documents/documents/download?id=${document.id}&user_id=${userId}`;
+      const downloadUrl = `${API_BASE_URL}/documents/documents/download?id=${doc.id}&user_id=${userId}`;
 
-      // Nettoyer le nom de fichier pour éviter les erreurs de chemin (espaces, caractères spéciaux)
-      const cleanFileName = document.original_filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+      // CAS WEB
+      if (Platform.OS === 'web') {
+        const link = window.document.createElement('a');
+        link.href = downloadUrl;
+        link.download = doc.original_filename;
+        window.document.body.appendChild(link);
+        link.click();
+        window.document.body.removeChild(link);
+        return;
+      }
+
+      // CAS MOBILE (iOS / Android)
+
+      const cleanFileName = doc.original_filename.replace(/[^a-zA-Z0-9._-]/g, '_');
       const fileUri = FileSystem.documentDirectory + cleanFileName;
 
-      // 2. Lancer le téléchargement
       const downloadResumable = FileSystem.createDownloadResumable(
         downloadUrl,
         fileUri,
         {},
         (downloadProgress) => {
-          // Optionnel : Vous pouvez gérer une barre de progression ici
-          // const progress = downloadProgress.totalBytesWritten / downloadProgress.totalBytesExpectedToWrite;
+          // const progress =
+          //   downloadProgress.totalBytesWritten /
+          //   downloadProgress.totalBytesExpectedToWrite;
         }
       );
 
       const response = await downloadResumable.downloadAsync();
 
-      // 3. Vérifier le status HTTP (Important si le serveur renvoie une erreur 404/500)
       if (response.status !== 200) {
-        Alert.alert('Erreur', 'Le téléchargement a échoué coté serveur.');
-        // Supprimer le fichier corrompu (qui contient probablement le message d'erreur JSON)
+        Alert.alert('Erreur', 'Le téléchargement a échoué côté serveur.');
         await FileSystem.deleteAsync(fileUri, { idempotent: true });
         return;
       }
 
-      // 4. Ouvrir le dialogue de partage / sauvegarde
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(response.uri, {
-          UTI: 'public.item', // Aide iOS à comprendre le type de fichier
-          mimeType: document.mime_type || 'application/octet-stream', // Aide Android
-          dialogTitle: `Sauvegarder ${document.original_filename}`
+          UTI: 'public.item',
+          mimeType: doc.mime_type || 'application/octet-stream',
+          dialogTitle: `Sauvegarder ${doc.original_filename}`,
         });
       } else {
         Alert.alert('Succès', `Fichier téléchargé dans : ${response.uri}`);
