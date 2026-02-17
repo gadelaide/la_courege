@@ -402,7 +402,7 @@ export default function SettingsScreen() {
               <input
                 type="date"
                 value={format(birthDate, 'yyyy-MM-dd')}
-                onChange={(e) => setBirthDate(new Date(e.target.value))}
+                onChange={(e) => e.target.value && setBirthDate(new Date(e.target.value))}
                 style={{
                   padding: 12,
                   borderRadius: 8,

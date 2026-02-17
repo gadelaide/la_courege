@@ -3,7 +3,8 @@ import { StyleSheet, Dimensions } from 'react-native';
 const { width } = Dimensions.get('window');
 const cardMargin = 8;
 const numColumns = width < 600 ? 2 : 3;
-const cardSize = (width - (numColumns + 1) * cardMargin * 2) / numColumns;
+const cardSize = (width - (numColumns + 1) * cardMargin * 2 - 8) / numColumns;
+//const cardSize = 20;
 
 export const getHomeStyles = (theme) => StyleSheet.create({
     container: {

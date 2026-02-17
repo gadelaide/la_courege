@@ -373,12 +373,12 @@ export const getCategoryModalStyles = (theme) => StyleSheet.create({
     buttonContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginTop: theme.spacing.xl2,
-        marginBottom: theme.spacing.xl,
+        marginTop: theme.spacing.md,
+        marginBottom: theme.spacing.md,
     },
     button: {
         flex: 0.48,
-        paddingVertical: theme.spacing.lg,
+        paddingVertical: theme.spacing.md,
         borderRadius: theme.borderRadius.md,
         alignItems: 'center',
     },

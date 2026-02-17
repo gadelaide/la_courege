@@ -119,7 +119,7 @@ export default function TaskModal({
                                 <input
                                     type="date"
                                     value={dueDate.toISOString().split('T')[0]} // dueDate est un objet Date
-                                    onChange={(e) => onDateChange(null, new Date(e.target.value))}
+                                    onChange={(e) => e.target.value && onDateChange(null, new Date(e.target.value))}
                                     style={{
                                         padding: 12,
                                         borderRadius: 8,

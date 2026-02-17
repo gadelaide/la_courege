@@ -139,7 +139,7 @@ export default function AddEventScreen() {
               <input
                 type="date"
                 value={format(startDate, 'yyyy-MM-dd')}
-                onChange={(e) => onChangeStart(null, new Date(e.target.value))}
+                onChange={(e) => e.target.value && onChangeStart(null, new Date(e.target.value))}
                 style={{
                   padding: 12,
                   borderRadius: 8,
@@ -176,7 +176,7 @@ export default function AddEventScreen() {
               <input
                 type="date"
                 value={format(endDate, 'yyyy-MM-dd')}
-                onChange={(e) => onChangeEnd(null, new Date(e.target.value))}
+                onChange={(e) => e.target.value && onChangeEnd(null, new Date(e.target.value))}
                 min={format(startDate, 'yyyy-MM-dd')}
                 style={{
                   padding: 12,

@@ -36,7 +36,7 @@ export default function HomeScreen() {
   const sections = [
     { key: 'calendar', label: 'Calendrier', icon: 'calendar' },
     { key: 'announcements', label: 'Annonces', icon: 'bullhorn' },
-    { key: 'messages', label: 'Messages', icon: 'envelope' },
+    { key: 'messages', label: 'Messages', icon: 'comments' },
     { key: 'tasks', label: 'Tâches', icon: 'tasks' },
     { key: 'documents', label: 'Documents', icon: 'file' },
     { key: 'procedures', label: 'Procédures', icon: 'list-alt' },
@@ -44,7 +44,7 @@ export default function HomeScreen() {
   ];
 
   if (isAdmin) {
-    sections.push({ key: 'feedbacks', label: 'Feedbacks', icon: 'comments' });
+    sections.push({ key: 'feedbacks', label: 'Feedbacks', icon: 'envelope' });
   }
 
   const handlePress = (key) => router.push(`/(tabs)/${key}`);
@@ -101,7 +101,7 @@ export default function HomeScreen() {
       </View>
 
       <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-        <Text style={styles.logoutButtonText}>Déconnexion</Text>
+        <Text style={styles.logoutButtonText}>Déconexion</Text>
       </TouchableOpacity>
     </ScrollView>
   );
