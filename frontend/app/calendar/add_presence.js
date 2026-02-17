@@ -90,21 +90,66 @@ export default function AddPresenceScreen() {
 
       <View style={styles.dateSection}>
         <Text style={styles.label}>Du :</Text>
-        <TouchableOpacity style={styles.dateButton} onPress={() => setShowStartPicker(true)}>
-          <Text style={styles.dateText}>{format(startDate, 'dd MMMM yyyy', { locale: fr })}</Text>
-        </TouchableOpacity>
-        {showStartPicker && (
-          <DateTimePicker value={startDate} mode="date" onChange={onChangeStart} />
+        {Platform.OS === 'web' ? (
+          <input
+            type="date"
+            value={format(startDate, 'yyyy-MM-dd')}
+            onChange={(e) => onChangeStart(null, new Date(e.target.value))}
+            style={{
+              padding: 12,
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: theme.border,
+              backgroundColor: theme.surface,
+              color: theme.text,
+              fontSize: 16,
+              fontFamily: 'System',
+              width: '100%',
+              outline: 'none'
+            }}
+          />
+        ) : (
+          <>
+            <TouchableOpacity style={styles.dateButton} onPress={() => setShowStartPicker(true)}>
+              <Text style={styles.dateText}>{format(startDate, 'dd MMMM yyyy', { locale: fr })}</Text>
+            </TouchableOpacity>
+            {showStartPicker && (
+              <DateTimePicker value={startDate} mode="date" onChange={onChangeStart} />
+            )}
+          </>
         )}
       </View>
 
       <View style={styles.dateSection}>
         <Text style={styles.label}>Au :</Text>
-        <TouchableOpacity style={styles.dateButton} onPress={() => setShowEndPicker(true)}>
-          <Text style={styles.dateText}>{format(endDate, 'dd MMMM yyyy', { locale: fr })}</Text>
-        </TouchableOpacity>
-        {showEndPicker && (
-          <DateTimePicker value={endDate} mode="date" minimumDate={startDate} onChange={onChangeEnd} />
+        {Platform.OS === 'web' ? (
+          <input
+            type="date"
+            value={format(endDate, 'yyyy-MM-dd')}
+            onChange={(e) => onChangeEnd(null, new Date(e.target.value))}
+            min={format(startDate, 'yyyy-MM-dd')}
+            style={{
+              padding: 12,
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: theme.border,
+              backgroundColor: theme.surface,
+              color: theme.text,
+              fontSize: 16,
+              fontFamily: 'System',
+              width: '100%',
+              outline: 'none'
+            }}
+          />
+        ) : (
+          <>
+            <TouchableOpacity style={styles.dateButton} onPress={() => setShowEndPicker(true)}>
+              <Text style={styles.dateText}>{format(endDate, 'dd MMMM yyyy', { locale: fr })}</Text>
+            </TouchableOpacity>
+            {showEndPicker && (
+              <DateTimePicker value={endDate} mode="date" minimumDate={startDate} onChange={onChangeEnd} />
+            )}
+          </>
         )}
       </View>
 

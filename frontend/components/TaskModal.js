@@ -115,25 +115,48 @@ export default function TaskModal({
 
                             {/* Date d'échéance */}
                             <Text style={styles.label}>Date d'échéance</Text>
-                            <TouchableOpacity
-                                style={styles.dateButton}
-                                onPress={() => setShowDatePicker(true)}
-                            >
-                                <Text style={styles.dateButtonText}>
-                                    {dueDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                                </Text>
-                            </TouchableOpacity>
-
-                            {showDatePicker && (
-                                <DateTimePicker
-                                    testID="dateTimePicker"
-                                    value={dueDate}
-                                    mode="date"
-                                    is24Hour={true}
-                                    display="default"
-                                    onChange={onDateChange}
-                                    textColor={theme.textPrimary}
+                            {Platform.OS === 'web' ? (
+                                <input
+                                    type="date"
+                                    value={dueDate.toISOString().split('T')[0]} // dueDate est un objet Date
+                                    onChange={(e) => onDateChange(null, new Date(e.target.value))}
+                                    style={{
+                                        padding: 12,
+                                        borderRadius: 8,
+                                        borderWidth: 1,
+                                        borderColor: theme.border,
+                                        backgroundColor: theme.surface,
+                                        color: theme.text,
+                                        fontSize: 16,
+                                        fontFamily: 'System',
+                                        width: '100%',
+                                        outline: 'none',
+                                        marginBottom: 16
+                                    }}
                                 />
+                            ) : (
+                                <>
+                                    <TouchableOpacity
+                                        style={styles.dateButton}
+                                        onPress={() => setShowDatePicker(true)}
+                                    >
+                                        <Text style={styles.dateButtonText}>
+                                            {dueDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                                        </Text>
+                                    </TouchableOpacity>
+
+                                    {showDatePicker && (
+                                        <DateTimePicker
+                                            testID="dateTimePicker"
+                                            value={dueDate}
+                                            mode="date"
+                                            is24Hour={true}
+                                            display="default"
+                                            onChange={onDateChange}
+                                            textColor={theme.textPrimary}
+                                        />
+                                    )}
+                                </>
                             )}
                         </ScrollView>
 

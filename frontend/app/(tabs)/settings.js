@@ -378,25 +378,48 @@ export default function SettingsScreen() {
           {/* 3. Anniversaire */}
           <View style={[styles.settingRow, { marginTop: 20 }]}>
             <Text style={styles.label}>Ma date de naissance</Text>
-            <TouchableOpacity
-              style={styles.accountInput}
-              onPress={() => setShowDatePicker(true)}
-            >
-              <Text style={{ color: theme.text }}>
-                {format(birthDate, 'dd MMMM yyyy', { locale: fr })}
-              </Text>
-            </TouchableOpacity>
-
-            {showDatePicker && (
-              <DateTimePicker
-                value={birthDate}
-                mode="date"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={(event, selectedDate) => {
-                  setShowDatePicker(false);
-                  if (selectedDate) setBirthDate(selectedDate);
+            {Platform.OS === 'web' ? (
+              <input
+                type="date"
+                value={format(birthDate, 'yyyy-MM-dd')}
+                onChange={(e) => setBirthDate(new Date(e.target.value))}
+                style={{
+                  padding: 12,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: theme.border,
+                  backgroundColor: theme.surface,
+                  color: theme.text,
+                  fontSize: 16,
+                  fontFamily: 'System',
+                  width: '100%',
+                  outline: 'none',
+                  marginTop: 8
                 }}
               />
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={styles.accountInput}
+                  onPress={() => setShowDatePicker(true)}
+                >
+                  <Text style={{ color: theme.text }}>
+                    {format(birthDate, 'dd MMMM yyyy', { locale: fr })}
+                  </Text>
+                </TouchableOpacity>
+
+                {showDatePicker && (
+                  <DateTimePicker
+                    value={birthDate}
+                    mode="date"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={(event, selectedDate) => {
+                      setShowDatePicker(false);
+                      if (selectedDate) setBirthDate(selectedDate);
+                    }}
+                  />
+                )}
+              </>
             )}
           </View>
 
