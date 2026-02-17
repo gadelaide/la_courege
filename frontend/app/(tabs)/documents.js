@@ -11,6 +11,7 @@ import {
   Platform,
   TextInput,
   StyleSheet,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
@@ -774,31 +775,20 @@ export default function DocumentsScreen() {
           activeOpacity={1}
           onPress={() => setRenameModalVisible(false)}
         >
-          <View style={styles.renameModalContainer} onStartShouldSetResponder={() => true}>
-            <Text style={styles.renameModalTitle}>Renommer le document</Text>
-            <TextInput
-              style={styles.renameInput}
-              value={newDocumentName}
-              onChangeText={setNewDocumentName}
-              placeholder="Nom du fichier"
-              placeholderTextColor={theme.textTertiary}
-              autoFocus
-            />
-            <View style={styles.renameButtonContainer}>
-              <TouchableOpacity
-                style={[styles.renameButton, styles.renameCancelButton]}
-                onPress={() => setRenameModalVisible(false)}
-              >
-                <Text style={styles.renameCancelButtonText}>Annuler</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.renameButton, styles.renameSaveButton, { backgroundColor: theme.primary }]}
-                onPress={handleConfirmRename}
-              >
-                <Text style={styles.renameSaveButtonText}>Renommer</Text>
-              </TouchableOpacity>
+          <TouchableWithoutFeedback>
+            <View style={styles.renameModalContainer} onStartShouldSetResponder={() => true}>
+              <Text style={styles.renameModalTitle}>Renommer le document</Text>
+              <TextInput style={styles.renameInput} value={newDocumentName} onChangeText={setNewDocumentName} placeholder="Nom du fichier" placeholderTextColor={theme.textTertiary} autoFocus />
+              <View style={styles.renameButtonContainer}>
+                <TouchableOpacity style={[styles.renameButton, styles.renameCancelButton]} onPress={() => setRenameModalVisible(false)}>
+                  <Text style={styles.renameCancelButtonText}>Annuler</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.renameButton, styles.renameSaveButton, { backgroundColor: theme.primary }]} onPress={handleConfirmRename}>
+                  <Text style={styles.renameSaveButtonText}>Renommer</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          </TouchableWithoutFeedback>
         </TouchableOpacity>
       </Modal>
 

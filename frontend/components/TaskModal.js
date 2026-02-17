@@ -9,6 +9,7 @@ import {
     Platform,
     ScrollView,
     Alert,
+    TouchableWithoutFeedback,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useTheme } from '../context/ThemeContext';
@@ -81,76 +82,78 @@ export default function TaskModal({
                 activeOpacity={1}
                 onPress={onClose}
             >
-                <View style={styles.modalContainer} onStartShouldSetResponder={() => true}>
-                    <Text style={styles.modalTitle}>
-                        {initialTask ? 'Modifier la tâche' : 'Nouvelle tâche'}
-                    </Text>
+                <TouchableWithoutFeedback>
+                    <View style={styles.modalContainer} onStartShouldSetResponder={() => true}>
+                        <Text style={styles.modalTitle}>
+                            {initialTask ? 'Modifier la tâche' : 'Nouvelle tâche'}
+                        </Text>
 
-                    <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                        {/* Titre */}
-                        <Text style={styles.label}>Titre</Text>
-                        <TextInput
-                            style={styles.input}
-                            value={title}
-                            onChangeText={setTitle}
-                            placeholder="Ex: Payer factures"
-                            placeholderTextColor={theme.textTertiary}
-                            autoFocus={!initialTask}
-                        />
-
-                        {/* Description */}
-                        <Text style={styles.label}>Description (optionnel)</Text>
-                        <TextInput
-                            style={[styles.input, styles.textArea]}
-                            value={description}
-                            onChangeText={setDescription}
-                            placeholder="Détails supplémentaires..."
-                            placeholderTextColor={theme.textTertiary}
-                            multiline
-                            numberOfLines={5}
-                            textAlignVertical="top"
-                        />
-
-                        {/* Date d'échéance */}
-                        <Text style={styles.label}>Date d'échéance</Text>
-                        <TouchableOpacity
-                            style={styles.dateButton}
-                            onPress={() => setShowDatePicker(true)}
-                        >
-                            <Text style={styles.dateButtonText}>
-                                {dueDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                            </Text>
-                        </TouchableOpacity>
-
-                        {showDatePicker && (
-                            <DateTimePicker
-                                testID="dateTimePicker"
-                                value={dueDate}
-                                mode="date"
-                                is24Hour={true}
-                                display="default"
-                                onChange={onDateChange}
-                                textColor={theme.textPrimary}
+                        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                            {/* Titre */}
+                            <Text style={styles.label}>Titre</Text>
+                            <TextInput
+                                style={styles.input}
+                                value={title}
+                                onChangeText={setTitle}
+                                placeholder="Ex: Payer factures"
+                                placeholderTextColor={theme.textTertiary}
+                                autoFocus={!initialTask}
                             />
-                        )}
-                    </ScrollView>
 
-                    {/* Boutons */}
-                    <View style={styles.buttonContainer}>
-                        <TouchableOpacity
-                            style={[styles.button, styles.cancelButton]}
-                            onPress={onClose}
-                        >
-                            <Text style={styles.cancelButtonText}>Annuler</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={[styles.button, styles.saveButton, { backgroundColor: theme.primary }]}
-                            onPress={handleSave}
-                        >
-                            <Text style={styles.saveButtonText}>Enregistrer</Text>
-                        </TouchableOpacity>
+                            {/* Description */}
+                            <Text style={styles.label}>Description (optionnel)</Text>
+                            <TextInput
+                                style={[styles.input, styles.textArea]}
+                                value={description}
+                                onChangeText={setDescription}
+                                placeholder="Détails supplémentaires..."
+                                placeholderTextColor={theme.textTertiary}
+                                multiline
+                                numberOfLines={5}
+                                textAlignVertical="top"
+                            />
+
+                            {/* Date d'échéance */}
+                            <Text style={styles.label}>Date d'échéance</Text>
+                            <TouchableOpacity
+                                style={styles.dateButton}
+                                onPress={() => setShowDatePicker(true)}
+                            >
+                                <Text style={styles.dateButtonText}>
+                                    {dueDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                                </Text>
+                            </TouchableOpacity>
+
+                            {showDatePicker && (
+                                <DateTimePicker
+                                    testID="dateTimePicker"
+                                    value={dueDate}
+                                    mode="date"
+                                    is24Hour={true}
+                                    display="default"
+                                    onChange={onDateChange}
+                                    textColor={theme.textPrimary}
+                                />
+                            )}
+                        </ScrollView>
+
+                        {/* Boutons */}
+                        <View style={styles.buttonContainer}>
+                            <TouchableOpacity
+                                style={[styles.button, styles.cancelButton]}
+                                onPress={onClose}
+                            >
+                                <Text style={styles.cancelButtonText}>Annuler</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.button, styles.saveButton, { backgroundColor: theme.primary }]}
+                                onPress={handleSave}
+                            >
+                                <Text style={styles.saveButtonText}>Enregistrer</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
-                </View>
+                </TouchableWithoutFeedback>
             </TouchableOpacity>
         </Modal>
     );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet, TouchableWithoutFeedback } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 
 export default function MessageActionModal({ visible, onClose, message, onReply, onCopy, onDelete, isMine }) {
@@ -14,30 +14,32 @@ export default function MessageActionModal({ visible, onClose, message, onReply,
                 style={styles.overlay}
                 onPress={onClose}
             >
-                <View style={[styles.modalContent, { backgroundColor: theme.surface, shadowColor: theme.shadowColor }]}>
-                    {/* Option: Répondre */}
-                    <TouchableOpacity onPress={onReply} style={styles.option}>
-                        <Text style={{ color: theme.primary, fontWeight: 'bold', fontSize: theme.typography.fontSize.base }}>Répondre</Text>
-                    </TouchableOpacity>
-
-                    {/* Option: Copier */}
-                    <TouchableOpacity onPress={onCopy} style={styles.option}>
-                        <Text style={{ color: theme.text, fontSize: theme.typography.fontSize.base }}>Copier</Text>
-                    </TouchableOpacity>
-
-                    {/* Option: Supprimer (si c'est notre message) */}
-                    {isMine && (
-                        <TouchableOpacity onPress={onDelete} style={styles.option}>
-                            <Text style={{ color: theme.buttonDelete, fontSize: theme.typography.fontSize.base }}>Supprimer</Text>
+                <TouchableWithoutFeedback>
+                    <View style={[styles.modalContent, { backgroundColor: theme.surface, shadowColor: theme.shadowColor }]}>
+                        {/* Option: Répondre */}
+                        <TouchableOpacity onPress={onReply} style={styles.option}>
+                            <Text style={{ color: theme.primary, fontWeight: 'bold', fontSize: theme.typography.fontSize.base }}>Répondre</Text>
                         </TouchableOpacity>
-                    )}
 
-                    <View style={[styles.separator, { backgroundColor: theme.border }]} />
+                        {/* Option: Copier */}
+                        <TouchableOpacity onPress={onCopy} style={styles.option}>
+                            <Text style={{ color: theme.text, fontSize: theme.typography.fontSize.base }}>Copier</Text>
+                        </TouchableOpacity>
 
-                    <TouchableOpacity onPress={onClose} style={styles.option}>
-                        <Text style={{ color: theme.textSecondary, textAlign: 'center', fontSize: theme.typography.fontSize.base }}>Annuler</Text>
-                    </TouchableOpacity>
-                </View>
+                        {/* Option: Supprimer (si c'est notre message) */}
+                        {isMine && (
+                            <TouchableOpacity onPress={onDelete} style={styles.option}>
+                                <Text style={{ color: theme.buttonDelete, fontSize: theme.typography.fontSize.base }}>Supprimer</Text>
+                            </TouchableOpacity>
+                        )}
+
+                        <View style={[styles.separator, { backgroundColor: theme.border }]} />
+
+                        <TouchableOpacity onPress={onClose} style={styles.option}>
+                            <Text style={{ color: theme.textSecondary, textAlign: 'center', fontSize: theme.typography.fontSize.base }}>Annuler</Text>
+                        </TouchableOpacity>
+                    </View>
+                </TouchableWithoutFeedback>
             </Pressable>
         </Modal>
     );

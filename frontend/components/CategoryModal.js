@@ -8,6 +8,7 @@ import {
     StyleSheet,
     ScrollView,
     Alert,
+    TouchableWithoutFeedback,
 } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
@@ -93,79 +94,81 @@ export default function CategoryModal({
                 activeOpacity={1}
                 onPress={handleCancel}
             >
-                <View style={styles.modalContainer} onStartShouldSetResponder={() => true}>
-                    <Text style={styles.modalTitle}>
-                        {initialCategory ? 'Modifier la catégorie' : 'Nouvelle catégorie'}
-                    </Text>
+                <TouchableWithoutFeedback>
+                    <View style={styles.modalContainer} onStartShouldSetResponder={() => true}>
+                        <Text style={styles.modalTitle}>
+                            {initialCategory ? 'Modifier la catégorie' : 'Nouvelle catégorie'}
+                        </Text>
 
-                    {/* Nom */}
-                    <Text style={styles.label}>Nom de la catégorie</Text>
-                    <TextInput
-                        style={styles.input}
-                        value={name}
-                        onChangeText={setName}
-                        placeholder="Ex: Procès-verbaux"
-                        placeholderTextColor={theme.textTertiary}
-                    />
+                        {/* Nom */}
+                        <Text style={styles.label}>Nom de la catégorie</Text>
+                        <TextInput
+                            style={styles.input}
+                            value={name}
+                            onChangeText={setName}
+                            placeholder="Ex: Procès-verbaux"
+                            placeholderTextColor={theme.textTertiary}
+                        />
 
-                    {/* Couleur */}
-                    <Text style={styles.label}>Couleur</Text>
-                    <ColorPalettePicker
-                        selectedColor={color}
-                        onSelectColor={setColor}
-                    />
+                        {/* Couleur */}
+                        <Text style={styles.label}>Couleur</Text>
+                        <ColorPalettePicker
+                            selectedColor={color}
+                            onSelectColor={setColor}
+                        />
 
-                    {/* Icône */}
-                    <Text style={styles.label}>Icône</Text>
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        style={styles.iconScroll}
-                    >
-                        {AVAILABLE_ICONS.map((iconName) => (
+                        {/* Icône */}
+                        <Text style={styles.label}>Icône</Text>
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            style={styles.iconScroll}
+                        >
+                            {AVAILABLE_ICONS.map((iconName) => (
+                                <TouchableOpacity
+                                    key={iconName}
+                                    style={[
+                                        styles.iconButton,
+                                        icon === iconName && styles.iconButtonSelected,
+                                        { borderColor: color }
+                                    ]}
+                                    onPress={() => setIcon(iconName)}
+                                >
+                                    <FontAwesome
+                                        name={iconName}
+                                        size={24}
+                                        color={icon === iconName ? color : theme.textSecondary}
+                                    />
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+
+                        {/* Aperçu */}
+                        <View style={styles.previewContainer}>
+                            <Text style={styles.label}>Aperçu</Text>
+                            <View style={[styles.preview, { backgroundColor: color }]}>
+                                <FontAwesome name={icon} size={32} color="#fff" />
+                                <Text style={styles.previewText}>{name || 'Nom de la catégorie'}</Text>
+                            </View>
+                        </View>
+
+                        {/* Boutons */}
+                        <View style={styles.buttonContainer}>
                             <TouchableOpacity
-                                key={iconName}
-                                style={[
-                                    styles.iconButton,
-                                    icon === iconName && styles.iconButtonSelected,
-                                    { borderColor: color }
-                                ]}
-                                onPress={() => setIcon(iconName)}
+                                style={[styles.button, styles.cancelButton]}
+                                onPress={handleCancel}
                             >
-                                <FontAwesome
-                                    name={iconName}
-                                    size={24}
-                                    color={icon === iconName ? color : theme.textSecondary}
-                                />
+                                <Text style={styles.cancelButtonText}>Annuler</Text>
                             </TouchableOpacity>
-                        ))}
-                    </ScrollView>
-
-                    {/* Aperçu */}
-                    <View style={styles.previewContainer}>
-                        <Text style={styles.label}>Aperçu</Text>
-                        <View style={[styles.preview, { backgroundColor: color }]}>
-                            <FontAwesome name={icon} size={32} color="#fff" />
-                            <Text style={styles.previewText}>{name || 'Nom de la catégorie'}</Text>
+                            <TouchableOpacity
+                                style={[styles.button, styles.saveButton, { backgroundColor: theme.primary }]}
+                                onPress={handleSave}
+                            >
+                                <Text style={styles.saveButtonText}>Enregistrer</Text>
+                            </TouchableOpacity>
                         </View>
                     </View>
-
-                    {/* Boutons */}
-                    <View style={styles.buttonContainer}>
-                        <TouchableOpacity
-                            style={[styles.button, styles.cancelButton]}
-                            onPress={handleCancel}
-                        >
-                            <Text style={styles.cancelButtonText}>Annuler</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={[styles.button, styles.saveButton, { backgroundColor: theme.primary }]}
-                            onPress={handleSave}
-                        >
-                            <Text style={styles.saveButtonText}>Enregistrer</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                </TouchableWithoutFeedback>
             </TouchableOpacity>
         </Modal>
     );
