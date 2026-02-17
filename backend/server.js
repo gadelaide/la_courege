@@ -27,7 +27,7 @@ io.on('connection', (socket) => {
     socket.on('send_message', async (data) => {
         try {
             // Sauvegarder en DB
-            const newMessage = createMessage(data);
+            const newMessage = await createMessage(data);
             // Envoyer à tout le monde (y compris l'expéditeur pour confirmation ou juste aux autres)
             // Ici on envoie à tout le monde pour que tout soit synchronisé avec les données DB (id, created_at)
             io.emit('receive_message', newMessage);

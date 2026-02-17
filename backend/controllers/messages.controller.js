@@ -62,6 +62,13 @@ export const createMessage = async (messageData) => {
             WHERE m.id = ?
         `).get(info.lastInsertRowid);
 
+        if (!rawMessage) {
+            console.error("Erreur: Message inséré mais introuvable (Probable échec du JOIN user)");
+            // On renvoie au moins l'ID généré pour éviter le crash frontend, 
+            // ou on lance une erreur.
+            throw new Error('Erreur interne lors de la création du message');
+        }
+
         const newMessage = {
             ...rawMessage,
             reply_to: rawMessage.responded_to ? {
