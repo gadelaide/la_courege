@@ -51,7 +51,7 @@ export const getFormStyles = (theme) => StyleSheet.create({
         color: theme.text,
     },
     eyeIcon: {
-        paddingHorizontal: theme.spacing.md,
+        paddingHorizontal: theme.spacing.none,
     },
     textArea: {
         minHeight: 120,

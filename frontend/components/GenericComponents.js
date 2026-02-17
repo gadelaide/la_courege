@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet, Platform, StatusBar } from 'react-native';
 
 export const TopSpacer = () => {
+    if (Platform.OS === 'web') return null;
     return <View style={styles.spacer} />;
 };
 

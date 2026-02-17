@@ -50,15 +50,22 @@ export const PALETTE = [
     '#8E24AA',
     '#BA68C8',
 
+    // Pinks
+    '#FF006E',
+    '#FF0188',
+    '#FF02A1',
+    '#FF03BC',
+    '#FF04D5',
+
     // Browns / Neutrals
     '#8D6E63',
     '#A1887F',
     '#BCAAA4',
+    '#C5A39C',
+    '#D48F85',
 
     // Grays / Blacks
-    '#000000',
     '#424242',
     '#757575',
     '#BDBDBD',
-    '#FFFFFF',
 ];
