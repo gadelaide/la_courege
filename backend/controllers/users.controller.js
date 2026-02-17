@@ -16,7 +16,7 @@ export const getSettings = (req, res) => {
                 u.theme_preference, u.user_color, u.first_name, u.last_name, u.pseudo, u.birth_date, u.is_birthday_public, 
                 u.notify_messages, u.notify_announcements, u.notify_tasks, u.notify_events 
             FROM users u 
-            LEFT JOIN presence p ON u.id = p.user_id 
+            LEFT JOIN presences p ON u.id = p.user_id 
             WHERE u.id = ?
         `).get(user_id);
 

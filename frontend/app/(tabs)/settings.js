@@ -57,7 +57,7 @@ export default function SettingsScreen() {
 
 
   // Preferences Notifications
-  const [notifyMessages, setNotifyMessages] = useState(true);
+  const [notifyMessages, setNotifyMessages] = useState(1);
   const [notifyAnnouncements, setNotifyAnnouncements] = useState(true);
   const [notifyTasks, setNotifyTasks] = useState(true);
   const [notifyEvents, setNotifyEvents] = useState(true);
@@ -87,7 +87,7 @@ export default function SettingsScreen() {
         setIsBirthdayPublic(!!data.data.is_birthday_public);
 
         // Notifications
-        setNotifyMessages(data.data.notify_messages !== 0);
+        setNotifyMessages(data.data.notify_messages !== undefined ? data.data.notify_messages : 1);
         setNotifyAnnouncements(data.data.notify_announcements !== 0);
         setNotifyTasks(data.data.notify_tasks !== 0);
         setNotifyEvents(data.data.notify_events !== 0);
@@ -150,7 +150,7 @@ export default function SettingsScreen() {
           user_color: userColor,
           birth_date: format(birthDate, 'yyyy-MM-dd'),
           is_birthday_public: isBirthdayPublic ? 1 : 0,
-          notify_messages: notifyMessages ? 1 : 0,
+          notify_messages: notifyMessages,
           notify_announcements: notifyAnnouncements ? 1 : 0,
           notify_tasks: notifyTasks ? 1 : 0,
           notify_events: notifyEvents ? 1 : 0
@@ -309,12 +309,32 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           <View style={[styles.settingRow, styles.rowBetween]}>
             <Text style={styles.label}>Messages (Discussion)</Text>
-            <Switch
-              value={notifyMessages}
-              onValueChange={setNotifyMessages}
-              trackColor={{ false: theme.border, true: theme.primary }}
-              thumbColor="#FFFFFF"
-            />
+            <View style={{ flexDirection: 'row', backgroundColor: theme.background, borderRadius: 8, padding: 2, borderWidth: 1, borderColor: theme.border }}>
+              {[
+                { label: 'Tous', value: 1 },
+                { label: 'Réponses', value: 2 },
+                { label: 'Aucun', value: 0 },
+              ].map((option) => (
+                <TouchableOpacity
+                  key={option.value}
+                  onPress={() => setNotifyMessages(option.value)}
+                  style={{
+                    paddingVertical: 6,
+                    paddingHorizontal: 10,
+                    borderRadius: 6,
+                    backgroundColor: notifyMessages === option.value ? theme.primary : 'transparent',
+                  }}
+                >
+                  <Text style={{
+                    fontSize: 12,
+                    fontWeight: notifyMessages === option.value ? '600' : '400',
+                    color: notifyMessages === option.value ? '#FFFFFF' : theme.textSecondary
+                  }}>
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
           <View style={[styles.settingRow, styles.rowBetween]}>
             <Text style={styles.label}>Annonces</Text>
@@ -444,10 +464,10 @@ export default function SettingsScreen() {
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
           {/* 1. Pseudo */}
-          <Text style={styles.accountLabel}>Identifiant (Pseudo) actuel: **{pseudo}**</Text>
+          <Text style={styles.accountLabel}>Identifiant actuel: {pseudo}</Text>
           <TextInput
             style={styles.accountInput}
-            placeholder="Nouveau pseudo"
+            placeholder="Nouvel identifiant"
             placeholderTextColor={theme.textTertiary}
             value={newPseudo}
             onChangeText={setNewPseudo}
@@ -472,7 +492,7 @@ export default function SettingsScreen() {
           />
 
           {/* 3. Mot de passe actuel (Validation) */}
-          <Text style={styles.accountLabel}>Mot de passe actuel (Requis pour valider)</Text>
+          <Text style={styles.accountLabel}>Mot de passe actuel*</Text>
           <PasswordInput
             placeholder="Votre mot de passe actuel"
             placeholderTextColor={theme.textTertiary}

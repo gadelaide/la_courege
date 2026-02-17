@@ -90,7 +90,6 @@ export default function EditPresenceScreen() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
-      <Text style={styles.title}>Modifier la Présence</Text>
 
       <View style={styles.dateSection}>
         <Text style={styles.label}>Du :</Text>
@@ -156,29 +155,18 @@ export default function EditPresenceScreen() {
       <Text style={styles.label}>Commentaire</Text>
       <TextInput style={styles.input} value={comment} onChangeText={setComment} placeholderTextColor={theme.textSecondary} />
 
-      <View style={styles.actionsRow}>
-        {/* Annuler */}
-        <TouchableOpacity
-          style={[styles.btn, styles.cancelBtn]}
-          onPress={() => router.back()}
-          disabled={loading}
-        >
-          <Text style={styles.btnText}>Annuler</Text>
-        </TouchableOpacity>
-
-        {/* Publier */}
-        <TouchableOpacity
-          style={[styles.btn, styles.submitBtn]}
-          onPress={handleUpdate}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.btnText}>Mettre à jour</Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      {/* Publier */}
+      <TouchableOpacity
+        style={[styles.btn, styles.submitBtn]}
+        onPress={handleUpdate}
+        disabled={loading}
+      >
+        {loading ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.btnText}>Mettre à jour</Text>
+        )}
+      </TouchableOpacity>
     </KeyboardAvoidingView>
   );
 }
