@@ -183,4 +183,19 @@ export const getMessagesStyles = (theme) => StyleSheet.create({
         shadowRadius: 3.84,
         elevation: 5,
     },
+    dateSeparatorWrapper: {
+        alignItems: 'center',
+        marginVertical: 10,
+        flexDirection: 'row',
+    },
+    dateSeparatorLine: {
+        flex: 1,
+        height: 1,
+        backgroundColor: theme.messageDateSeparator.line,
+    },
+    dateSeparatorLabel: {
+        fontSize: 11,
+        color: theme.messageDateSeparator.text,
+        marginHorizontal: 10,
+    },
 });

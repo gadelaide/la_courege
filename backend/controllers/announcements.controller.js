@@ -2,13 +2,29 @@ import db from '../db/db.js';
 import { sendPushNotifications } from '../services/notification.service.js';
 
 export const getAnnouncements = (req, res) => {
+    const { user_id } = req.query;
     try {
-        const announcements = db.prepare(`
-            SELECT a.*, u.pseudo, u.user_color, u.first_name, u.last_name 
-            FROM announcements a 
-            JOIN users u ON a.posted_by = u.id 
-            ORDER BY a.date_posted DESC
-        `).all();
+        let query;
+        let announcements;
+        if (user_id) {
+            query = `
+                SELECT a.*, u.pseudo, u.user_color, u.first_name, u.last_name,
+                       (CASE WHEN ura.announcement_id IS NOT NULL THEN 1 ELSE 0 END) AS is_read
+                FROM announcements a 
+                JOIN users u ON a.posted_by = u.id 
+                LEFT JOIN user_read_announcements ura ON a.id = ura.announcement_id AND ura.user_id = ?
+                ORDER BY a.date_posted DESC
+            `;
+            announcements = db.prepare(query).all(user_id);
+        } else {
+            query = `
+                SELECT a.*, u.pseudo, u.user_color, u.first_name, u.last_name, 0 AS is_read
+                FROM announcements a 
+                JOIN users u ON a.posted_by = u.id 
+                ORDER BY a.date_posted DESC
+            `;
+            announcements = db.prepare(query).all();
+        }
         res.json({ success: true, data: announcements });
     } catch (error) {
         console.error('Error fetching announcements:', error);

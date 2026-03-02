@@ -153,3 +153,101 @@ export const updateAccount = async (req, res) => {
         res.status(500).json({ success: false, message: 'Erreur serveur.' });
     }
 };
+
+export const getUnreadCount = (req, res) => {
+    const { id } = req.params;
+
+    if (!id) {
+        return res.status(400).json({ success: false, message: 'ID utilisateur manquant.' });
+    }
+
+    try {
+        // Count unread announcements
+        const unreadAnnouncementsQuery = `
+            SELECT COUNT(*) as count 
+            FROM announcements a
+            WHERE NOT EXISTS (
+                SELECT 1 FROM user_read_announcements ura 
+                WHERE ura.announcement_id = a.id AND ura.user_id = ?
+            )
+        `;
+        const unreadAnnouncements = db.prepare(unreadAnnouncementsQuery).get(id).count;
+
+        // Count unread tasks
+        const unreadTasksQuery = `
+            SELECT COUNT(*) as count 
+            FROM tasks t
+            WHERE NOT EXISTS (
+                SELECT 1 FROM user_read_tasks urt 
+                WHERE urt.task_id = t.id AND urt.user_id = ?
+            )
+        `;
+        const unreadTasks = db.prepare(unreadTasksQuery).get(id).count;
+
+        // Count unread messages (messages generated after the last read message)
+        const lastReadMsgQuery = `SELECT last_read_message_id FROM user_read_messages WHERE user_id = ?`;
+        const lastReadMsg = db.prepare(lastReadMsgQuery).get(id);
+
+        let unreadMessages = 0;
+        if (lastReadMsg && lastReadMsg.last_read_message_id) {
+            const unreadMsgsQuery = `
+                SELECT COUNT(*) as count 
+                FROM messages 
+                WHERE id > ? AND author_id != ?
+            `;
+            unreadMessages = db.prepare(unreadMsgsQuery).get(lastReadMsg.last_read_message_id, id).count;
+        } else {
+            // If no record exists, consider messages sent by others as unread
+            const countAllMsgsQuery = `SELECT COUNT(*) as count FROM messages WHERE author_id != ?`;
+            unreadMessages = db.prepare(countAllMsgsQuery).get(id).count;
+        }
+
+        res.json({
+            success: true,
+            data: {
+                announcements: unreadAnnouncements,
+                tasks: unreadTasks,
+                messages: unreadMessages
+            }
+        });
+    } catch (error) {
+        console.error('Error fetching unread counts:', error);
+        res.status(500).json({ success: false, message: 'Erreur lors de la récupération des compteurs non lus.' });
+    }
+};
+
+export const markAsRead = (req, res) => {
+    const { id } = req.params;
+    const { type, item_id } = req.body; // type: 'announcement', 'task', 'message'
+
+    if (!id || !type || !item_id) {
+        return res.status(400).json({ success: false, message: 'Données manquantes.' });
+    }
+
+    try {
+        if (type === 'announcement') {
+            db.prepare(`
+                INSERT OR IGNORE INTO user_read_announcements (user_id, announcement_id) 
+                VALUES (?, ?)
+            `).run(id, item_id);
+        } else if (type === 'task') {
+            db.prepare(`
+                INSERT OR IGNORE INTO user_read_tasks (user_id, task_id) 
+                VALUES (?, ?)
+            `).run(id, item_id);
+        } else if (type === 'message') {
+            db.prepare(`
+                INSERT INTO user_read_messages (user_id, last_read_message_id) 
+                VALUES (?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET last_read_message_id = excluded.last_read_message_id
+            `).run(id, item_id);
+        } else {
+            return res.status(400).json({ success: false, message: 'Type inconnu.' });
+        }
+
+        res.json({ success: true, message: 'Marqué comme lu.' });
+    } catch (error) {
+        console.error('Error marking as read:', error);
+        res.status(500).json({ success: false, message: 'Erreur lors de la mise à jour du statut de lecture.' });
+    }
+};

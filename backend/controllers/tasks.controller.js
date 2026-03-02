@@ -3,10 +3,25 @@ import db from '../db/db.js';
 export const getAll = (req, res) => {
     const { user_id } = req.query;
     try {
-        const tasks = db.prepare(`
-      SELECT * FROM tasks 
-      ORDER BY status ASC, due_date ASC
-    `).all();
+        let query;
+        let tasks;
+        if (user_id) {
+            query = `
+                SELECT t.*, 
+                       (CASE WHEN urt.task_id IS NOT NULL THEN 1 ELSE 0 END) AS is_read
+                FROM tasks t
+                LEFT JOIN user_read_tasks urt ON t.id = urt.task_id AND urt.user_id = ?
+                ORDER BY t.status ASC, t.due_date ASC
+            `;
+            tasks = db.prepare(query).all(user_id);
+        } else {
+            query = `
+                SELECT *, 0 AS is_read 
+                FROM tasks 
+                ORDER BY status ASC, due_date ASC
+            `;
+            tasks = db.prepare(query).all();
+        }
 
         res.json({
             success: true,

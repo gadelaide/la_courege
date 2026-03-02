@@ -6,10 +6,11 @@ import { useTheme } from '../context/ThemeContext';
 export default function AnnouncementCard({ announcement, onPress }) {
   const { theme } = useTheme();
   const styles = useMemo(() => getStyles(theme), [theme]);
+  const isUnread = announcement.is_read === 0;
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
-      <View style={styles.accentBar} />
+    <TouchableOpacity style={[styles.card, isUnread && { backgroundColor: theme.unreadCardBackground }]} onPress={onPress} activeOpacity={0.7}>
+      <View style={[styles.accentBar, isUnread && { width: 12 }]} />
       <View style={styles.content}>
         <View style={styles.headerRow}>
           <Text style={styles.cardTitle}>{announcement.title}</Text>

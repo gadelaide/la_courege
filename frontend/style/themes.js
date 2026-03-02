@@ -90,6 +90,7 @@ export const themes = {
     background: '#F8F9FA',           // Main app background (slightly grey for contrast)
     surface: '#FFFFFF',               // Cards, modals, containers
     cardBackground: '#FFFFFF',        // Using white for cards on grey background
+    unreadCardBackground: 'rgba(30, 136, 229, 0.08)', // subtle primary tint for unread items
     inputBackground: '#F1F3F5',       // Subtle grey for inputs
     headerBackground: '#FFFFFF',      // White header for modern look
 
@@ -120,6 +121,7 @@ export const themes = {
     presences: '#4CAF50',
     birthdays: '#ed4242',
     feedbacks: '#FFA000',
+    not_read: '#ed4242',
 
     // Button colors
     buttonAdd: '#1e88e5',
@@ -154,6 +156,11 @@ export const themes = {
       borderLeftColor: '#1e88e5',
     },
 
+    messageDateSeparator: {
+      text: '#888888',
+      line: '#e0e0e0',
+    },
+
     // Overlay colors
     overlay: 'rgba(0, 0, 0, 0.7)',    // Modal overlays
     overlayLight: 'rgba(0, 0, 0, 0.5)',
@@ -173,6 +180,7 @@ export const themes = {
     background: '#121212',            // Main app background
     surface: '#1e1e1e',               // Cards, modals, containers
     cardBackground: '#2a2a2a',        // Alternate card background
+    unreadCardBackground: 'rgba(30, 136, 229, 0.15)', // subtle primary tint for unread items
     inputBackground: '#2e2e2e',       // Form inputs
     headerBackground: '#121212',      // Header/navigation bar
 
@@ -203,6 +211,7 @@ export const themes = {
     presences: '#4CAF50',
     birthdays: '#ed4242',
     feedbacks: '#FFA000',
+    not_read: '#ed4242',
 
     // Button colors
     buttonAdd: '#1e88e5',
@@ -235,6 +244,11 @@ export const themes = {
       text: '#ffffff',
       timestamp: '#aaaaaa',
       borderLeftColor: '#42a5f5',
+    },
+
+    messageDateSeparator: {
+      text: '#666666',
+      line: '#333333',
     },
 
     // Overlay colors

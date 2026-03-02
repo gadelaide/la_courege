@@ -15,7 +15,7 @@ const config = {
     uploadsPath: path.resolve(__dirname, '../uploads'),
 
     // Limite de stockage (4 MB ici)
-    maxStorageBytes: 4 * 1024 * 1024,
+    maxStorageBytes: 4 * 1024 * 1024 * 1024 * 1024,
 
     // Port du serveur
     port: process.env.PORT || 3000

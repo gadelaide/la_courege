@@ -1,7 +1,8 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { ScrollView, Text, TouchableOpacity, Dimensions, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { API_BASE_URL } from '../../config';
 import { FontAwesome } from '@expo/vector-icons';
 import { getHomeStyles } from '../../style/home.style';
 import { TopSpacer } from '../../components/GenericComponents';
@@ -14,6 +15,7 @@ export default function HomeScreen() {
   const [userId, setUserId] = useState(null);
   const [firstName, setFirstName] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+  const [unreadCounts, setUnreadCounts] = useState({ announcements: 0, tasks: 0, messages: 0 });
 
   useEffect(() => {
     const loadUserData = async () => {
@@ -32,6 +34,21 @@ export default function HomeScreen() {
     };
     loadUserData();
   }, [router]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (userId) {
+        fetch(`${API_BASE_URL}/users/${userId}/unread`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              setUnreadCounts(data.data);
+            }
+          })
+          .catch(err => console.error("Erreur unread:", err));
+      }
+    }, [userId])
+  );
 
   const sections = [
     { key: 'calendar', label: 'Calendrier', icon: 'calendar' },
@@ -94,6 +111,20 @@ export default function HomeScreen() {
           >
             <View style={styles.cardIconContainer}>
               <FontAwesome name={section.icon} size={28} color={getSectionColor(section.key)} />
+              {/* Unread Indicator Badge */}
+              {unreadCounts[section.key] > 0 && (
+                <View style={{
+                  position: 'absolute',
+                  top: -6,
+                  right: -6,
+                  backgroundColor: theme.not_read, // Red indicator
+                  width: 14,
+                  height: 14,
+                  borderRadius: 7,
+                  borderWidth: 2,
+                  borderColor: theme.cardBackground
+                }} />
+              )}
             </View>
             <Text style={styles.cardText}>{section.label}</Text>
           </TouchableOpacity>

@@ -58,7 +58,7 @@ export default function TasksScreen() {
     }
 
     try {
-      const response = await fetch(`${API_BASE_URL}/tasks`);
+      const response = await fetch(`${API_BASE_URL}/tasks?user_id=${userId}`);
       const data = await response.json();
 
       if (data.success) {
@@ -243,7 +243,19 @@ export default function TasksScreen() {
     });
   };
 
-  const openMenu = (task) => {
+  const openMenu = async (task) => {
+    if (task.is_read === 0) {
+      try {
+        await fetch(`${API_BASE_URL}/users/${userId}/read`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'task', item_id: task.id })
+        });
+        setTasks(prev => prev.map(t => t.id === task.id ? { ...t, is_read: 1 } : t));
+      } catch (e) {
+        console.error('Error marking task read:', e);
+      }
+    }
     setSelectedTask(task);
     setDetailModalVisible(true);
   };

@@ -12,4 +12,7 @@ router.get('/get_settings.php', usersController.getSettings);
 router.post('/update_settings.php', usersController.updateProfile);
 router.post('/update_account.php', usersController.updateAccount);
 
+router.get('/:id/unread', usersController.getUnreadCount);
+router.post('/:id/read', usersController.markAsRead);
+
 export default router;

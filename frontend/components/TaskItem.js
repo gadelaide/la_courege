@@ -7,6 +7,7 @@ import { getTaskItemStyles } from '../style/tasks.style';
 export default function TaskItem({ task, onToggleStatus, onOpenMenu }) {
     const { theme } = useTheme();
     const isCompleted = task.status === 'completed';
+    const isUnread = task.is_read === 0 && !isCompleted;
     const styles = useMemo(() => getTaskItemStyles(theme, isCompleted), [theme, isCompleted]);
 
     // Calculer le statut de la date
@@ -42,7 +43,7 @@ export default function TaskItem({ task, onToggleStatus, onOpenMenu }) {
     };
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, isUnread && { backgroundColor: theme.unreadCardBackground }]}>
             {/* Checkbox */}
             <TouchableOpacity
                 style={styles.checkboxContainer}

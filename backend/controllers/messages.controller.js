@@ -4,8 +4,17 @@ import { sendPushNotifications } from '../services/notification.service.js';
 export const getMessages = (req, res) => {
     const limit = parseInt(req.query.limit) || 20;
     const offset = parseInt(req.query.offset) || 0;
+    const user_id = req.query.user_id;
 
     try {
+        let lastReadId = 0;
+        if (user_id) {
+            const lastRead = db.prepare('SELECT last_read_message_id FROM user_read_messages WHERE user_id = ?').get(user_id);
+            if (lastRead && lastRead.last_read_message_id) {
+                lastReadId = lastRead.last_read_message_id;
+            }
+        }
+
         const messages = db.prepare(`
             SELECT 
                 m.*, 
@@ -33,7 +42,7 @@ export const getMessages = (req, res) => {
             } : null
         }));
 
-        res.json({ success: true, data: formattedMessages });
+        res.json({ success: true, data: formattedMessages, last_read_message_id: lastReadId });
     } catch (error) {
         console.error('Error fetching messages:', error);
         res.status(500).json({ success: false, message: 'Erreur lors de la récupération des messages.' });

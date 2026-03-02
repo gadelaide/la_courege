@@ -34,10 +34,11 @@ export default function AnnouncementsScreen() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const fetchAnnouncements = useCallback(async () => {
+    if (!userId) return;
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(`${API_BASE_URL}/announcements`);
+      const response = await fetch(`${API_BASE_URL}/announcements?user_id=${userId}`);
       const data = await response.json();
 
       if (data.success) {
@@ -52,7 +53,7 @@ export default function AnnouncementsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [userId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -60,6 +61,23 @@ export default function AnnouncementsScreen() {
       return () => { };
     }, [fetchAnnouncements])
   );
+
+  const handlePressAnnouncement = async (announcement) => {
+    if (announcement.is_read === 0) {
+      try {
+        await fetch(`${API_BASE_URL}/users/${userId}/read`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'announcement', item_id: announcement.id })
+        });
+        // Optimistic update locally
+        setAnnouncements(prev => prev.map(a => a.id === announcement.id ? { ...a, is_read: 1 } : a));
+      } catch (e) {
+        console.error('Error marking as read:', e);
+      }
+    }
+    router.push(`/announcements/display?id=${announcement.id}`);
+  };
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -116,8 +134,7 @@ export default function AnnouncementsScreen() {
         renderItem={({ item }) => (
           <AnnouncementCard
             announcement={item}
-            currentUserId={userId}
-            onPress={() => router.push(`/announcements/display?id=${item.id}`)}
+            onPress={() => handlePressAnnouncement(item)}
           />
         )}
         refreshControl={
